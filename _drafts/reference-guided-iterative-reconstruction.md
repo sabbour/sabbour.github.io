@@ -86,34 +86,97 @@ Every test run logs its engine build hashes, fixed inputs, tolerances, and pass/
 
 ## 5. Preset comparisons
 
-### 5.1 Layered trance preset
+Use the tabs or arrows below to switch between two reconstructed examples. Inside each slide, toggle between **Equator2** and **Solstice** while playing to compare both renders at the same timestamp.
 
-As an end-to-end validation case for the phaser milestone, the representative layered trance preset compiles, renders audible stereo output in Solstice, and preserves identical bytes on an unedited save. The isolated phaser fixture set establishes a maximum residual RMS of 0.0000881 in linear sample units across 27 cases. The full-preset comparison below evaluates the complete signal chain through both engines.
-
-> **Input placeholder.** Show the preset settings relevant to the phaser, the notes and velocities, and the interval after note release.
->
-> **Figure 4 placeholder.** Show the aligned outputs at the same scale, then the residual waveform. Mark the note release and the region where the effect is easiest to hear.
->
-> **Listening placeholder.** Add reference and replacement clips of the same phrase at the same playback gain. Because earlier revisions rejected the preset before phaser support landed, only the post-implementation comparison is plotted.
-
-| Measurement | Value |
-| --- | --- |
-| Reference output RMS | TBD |
-| Replacement output RMS | TBD |
-| Residual RMS | TBD |
-| Repeat variation in the reference | TBD |
-
-### 5.2 Bell preset with macro control
-
-A bell preset validates time-varying control routing. A performance macro raises the level of a second source from zero while shifting a filter cutoff. The comparison measures whether the same control trajectory introduces the second voice in both engines and shifts the spectrum consistently.
-
-> **Input placeholder.** Show the note timeline and the macro values and times.
->
-> **Figure 5 placeholder.** Mark the control change on the aligned waveforms. Show the residual before and after the change and report RMS over both intervals.
->
-> **Listening placeholder.** Add the paired clips and indicate where to listen for the second voice.
-
-<!-- Use publication-cleared renders for the figures and listening examples. Keep local campaign captures and report bundles out of the site repository. -->
+<section class="preset-carousel" aria-label="Preset audio and waveform comparisons" tabindex="0">
+  <div class="preset-carousel__bar">
+    <div class="preset-carousel__tabs" role="tablist" aria-label="Preset examples">
+      <button type="button" class="preset-carousel__tab" role="tab" aria-selected="true">Digital wavetable</button>
+      <button type="button" class="preset-carousel__tab" role="tab" aria-selected="false">Nylon guitar sampler</button>
+    </div>
+    <div class="preset-carousel__nav">
+      <button type="button" class="preset-carousel__btn" data-carousel-prev aria-label="Previous preset" disabled>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="preset-carousel__counter" aria-live="polite">1 / 2</span>
+      <button type="button" class="preset-carousel__btn" data-carousel-next aria-label="Next preset">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="preset-carousel__viewport">
+    <div class="preset-carousel__track">
+      <article class="preset-carousel__slide" aria-hidden="false">
+        <header class="preset-carousel__header">
+          <h3>Digital wavetable synthesis</h3>
+          <p>Pure wavetable synthesis (<code>Source 1 Type</code> and <code>Source 1 Wavetable Position</code>) playing two C2 notes on MPE channel 2: velocity 48 (0.02 to 0.51 s) and velocity 112 (1.05 to 1.54 s) at 48 kHz.</p>
+        </header>
+        <div class="ab-player" data-active="equator2">
+          <audio preload="metadata" data-engine="equator2" src="/assets/audio/reference-guided-iterative-reconstruction/wavetable-digital-equator2.mp3"></audio>
+          <audio preload="metadata" data-engine="solstice" src="/assets/audio/reference-guided-iterative-reconstruction/wavetable-digital-solstice.mp3"></audio>
+          <button type="button" class="ab-player__play" aria-label="Play audio">
+            <svg data-icon-play width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1.2v11.6L11 7 1 1.2z"/></svg>
+            <svg data-icon-pause width="12" height="14" viewBox="0 0 12 14" fill="currentColor" style="display:none" aria-hidden="true"><rect x="1" y="1" width="3.5" height="12" rx="1"/><rect x="7.5" y="1" width="3.5" height="12" rx="1"/></svg>
+          </button>
+          <div class="ab-player__switch" role="group" aria-label="Audio engine">
+            <button type="button" class="ab-player__source" data-engine="equator2" aria-pressed="true">Equator2</button>
+            <button type="button" class="ab-player__source" data-engine="solstice" aria-pressed="false">Solstice</button>
+          </div>
+          <div class="ab-player__timeline">
+            <div class="ab-player__scrub" role="slider" tabindex="0" aria-label="Audio position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="ab-player__rail"><div class="ab-player__fill"></div></div>
+            </div>
+            <span class="ab-player__time">0:00 / 0:02</span>
+          </div>
+        </div>
+        <figure class="preset-carousel__figure">
+          <img src="/assets/images/reference-guided-iterative-reconstruction/figure-4-wavetable-digital.png" alt="Three-panel comparison of Equator2 and Solstice on the digital wavetable preset: aligned full-window waveforms, sample-by-sample residual on the same vertical scale (RMS 0.001945), and a 25 ms zoomed cycle view during the loud note">
+        </figure>
+        <dl class="preset-carousel__metrics">
+          <div class="preset-carousel__metric"><dt>Equator2 RMS</dt><dd>0.050343</dd></div>
+          <div class="preset-carousel__metric"><dt>Solstice RMS</dt><dd>0.050339</dd></div>
+          <div class="preset-carousel__metric"><dt>Residual RMS</dt><dd>0.001945 (-28.3 dB)</dd></div>
+          <div class="preset-carousel__metric"><dt>Peak (Eq2 / Sol)</dt><dd>0.139558 / 0.139570</dd></div>
+          <div class="preset-carousel__metric"><dt>Repeat variation</dt><dd>0.000000</dd></div>
+        </dl>
+      </article>
+      <article class="preset-carousel__slide" aria-hidden="true">
+        <header class="preset-carousel__header">
+          <h3>Nylon guitar multi-sampler</h3>
+          <p>Multi-sample playback, stereo imaging, and velocity-layered pluck transients using the Nylon Guitar sampler source under the same two-note timing (velocity 48 from 0.02 to 0.51 s, velocity 112 from 1.05 to 1.54 s).</p>
+        </header>
+        <div class="ab-player" data-active="equator2">
+          <audio preload="metadata" data-engine="equator2" src="/assets/audio/reference-guided-iterative-reconstruction/nylon-guitar-equator2.mp3"></audio>
+          <audio preload="metadata" data-engine="solstice" src="/assets/audio/reference-guided-iterative-reconstruction/nylon-guitar-solstice.mp3"></audio>
+          <button type="button" class="ab-player__play" aria-label="Play audio">
+            <svg data-icon-play width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1.2v11.6L11 7 1 1.2z"/></svg>
+            <svg data-icon-pause width="12" height="14" viewBox="0 0 12 14" fill="currentColor" style="display:none" aria-hidden="true"><rect x="1" y="1" width="3.5" height="12" rx="1"/><rect x="7.5" y="1" width="3.5" height="12" rx="1"/></svg>
+          </button>
+          <div class="ab-player__switch" role="group" aria-label="Audio engine">
+            <button type="button" class="ab-player__source" data-engine="equator2" aria-pressed="true">Equator2</button>
+            <button type="button" class="ab-player__source" data-engine="solstice" aria-pressed="false">Solstice</button>
+          </div>
+          <div class="ab-player__timeline">
+            <div class="ab-player__scrub" role="slider" tabindex="0" aria-label="Audio position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="ab-player__rail"><div class="ab-player__fill"></div></div>
+            </div>
+            <span class="ab-player__time">0:00 / 0:02</span>
+          </div>
+        </div>
+        <figure class="preset-carousel__figure">
+          <img src="/assets/images/reference-guided-iterative-reconstruction/figure-5-nylon-guitar.png" alt="Three-panel comparison of Equator2 and Solstice on the Nylon Guitar sampler preset: aligned full-window waveforms, flat sample-by-sample residual on the same vertical scale (RMS 0.000022), and a 35 ms zoomed pluck transient during the loud note">
+        </figure>
+        <dl class="preset-carousel__metrics">
+          <div class="preset-carousel__metric"><dt>Equator2 RMS</dt><dd>0.025609</dd></div>
+          <div class="preset-carousel__metric"><dt>Solstice RMS</dt><dd>0.025606</dd></div>
+          <div class="preset-carousel__metric"><dt>Residual RMS</dt><dd>0.000022 (-61.3 dB)</dd></div>
+          <div class="preset-carousel__metric"><dt>Stereo side RMS</dt><dd>0.005594 / 0.005593</dd></div>
+          <div class="preset-carousel__metric"><dt>Repeat variation</dt><dd>0.000000</dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
 
 ## 6. Discussion
 
