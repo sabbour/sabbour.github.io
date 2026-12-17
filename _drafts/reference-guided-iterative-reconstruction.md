@@ -71,28 +71,22 @@ For each parameter, Solstice writes modified preset files and loads them into th
 
 ## 4. Multi-scale evaluation and execution
 
-To track reconstruction progress systematically, the harness partitions verification into four scales.
+To verify the reconstruction systematically, the harness partitions testing into four scales.
 
 | Scale | Target behavior | Recorded scope |
 | --- | --- | --- |
 | Preset parameters | Value readback, range limits, and audible sound changes when editing individual controls | 452 editable parameters tested inside the VST3 plug-in |
-| Foundation | Sources, filters, routing, modulation, and levels in the shared signal path | 136 render pairs across 42 cases and six anchor checks |
+| Core signal path | Sources, filters, routing, modulation, and levels | 136 render pairs across 42 cases and six anchor checks |
 | Effects | Individual controls, isolated effects, and rack combinations | 556 frozen cases (477 effect cases and 79 rack cases) |
 | Installed presets | Parsing, asset resolution, and playback of real preset combinations | 2,434 installed preset paths |
 
-Each scale plays a distinct role in the loop. The parameter sweep confirms that Solstice can edit each control in a preset file and that the reference plug-in responds to it. The installed-preset corpus prioritizes which capabilities to schedule next and measures generalization across real parameter combinations. Isolated effect fixtures specify exact control behavior. The Foundation suite guards shared synthesis, routing, and filter stages across all presets.
+Each scale plays a distinct role in the loop. The parameter sweep confirms that Solstice can edit each control in a preset file and that Equator2 responds to it. The installed-preset corpus prioritizes which capabilities to build next and tests generalization across real parameter combinations. Isolated effect fixtures specify exact control behavior. The core signal-path suite guards shared synthesis, routing, and filter stages across all presets.
 
-The same structure governs AI-assisted implementation. Each agent task is scoped to one recorded target from the ledger, paired with its exact reproduction inputs and acceptance tolerances. A proposed change merges only after passing its target suite and replaying all previously passing cases without regression. Every evidence record binds the verdict to specific engine builds, input fixtures, and comparison bounds.
+Every test run writes its build hashes, input fixtures, comparison tolerances, and pass/fail verdicts to a durable evidence ledger. That ledger also governs AI-assisted implementation. Each agent task is scoped to one recorded target from the ledger, paired with its exact reproduction inputs and acceptance bounds. A proposed change merges only after passing its target suite and replaying all previously passing cases without regression.
 
-Progress across recent Solstice milestones reflects this staged execution:
+Concrete cases illustrate how the four scales catch different classes of behavior. On preset parsing, the corpus inventory grouped five older format variants with structural edge cases, including duplicate Math parameter records in `8bit Syncovox`, into one bounded parser update verified for compilation, audible playback, and byte-identical unedited saves across 11 representative presets. On audio processing, isolating the native phaser across 27 fixture cases achieved a maximum residual RMS of `0.0000881` with all nine controls matching Equator2's direction. Re-running the 2,434-path library audit after that change increased passing paths from 922 to 1,250 with zero regressions.
 
-At the parameter layer, the automated sweep inside the VST3 plug-in passed value readback and range limits on all 452 editable parameters and confirmed an audible change on 431 of them. For the remaining 21 parameters, the test presets are being adjusted so each control sits in an active audio path.
-
-At the parser layer, the corpus inventory grouped five older preset formats with structural edge cases, including duplicate Math parameter records in `8bit Syncovox`. One targeted parser update added support for all five forms and verified compilation, audible playback, and byte-identical unedited saves across 11 representative installed presets.
-
-At the effect layer, implementing the native phaser satisfied all 27 isolated cases within tolerance (maximum residual RMS `0.0000881`), passed all 27 end-to-end cases, and matched Equator2's control direction across all nine parameters. At that revision, the installed-library audit rose from 922 to 1,250 passing paths across 2,434 scanned paths with zero regressions. That audit predates the parser update and leaves 509 failing paths and 675 unsupported 1.x files queued for subsequent iterations.
-
-Remaining open tracks follow the same acceptance rules. On MPE expression routing, `12 String Steel Guitar` provides a concrete target for per-note Slide routing inside the native engine, separate from Studio Player's performance arpeggiator. Editor support for MPE connections remains open until curve handles and VST3 plug-in tests pass. In the Foundation suite, all 136 render pairs execute, with seven filter transfer cases awaiting native calibration.
+The parameter sweep and core signal-path suite catch finer interactions that a library scan alone misses. Testing all 452 editable parameters inside the VST3 plug-in separates controls that merely round-trip in file bytes from controls that actively alter audio, exposing cases where a control requires a specific active module in the test patch. Similarly, the core signal-path and MPE gesture fixtures isolate filter transfer discrepancies across individual topologies and per-note expression routes, such as the Slide-driven response on `12 String Steel Guitar`.
 
 ## 5. Preset comparisons
 
