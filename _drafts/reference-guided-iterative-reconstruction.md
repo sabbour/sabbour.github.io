@@ -2,6 +2,7 @@
 layout: post
 title: "Reference-guided iterative reconstruction of a black-box audio engine"
 description: "A reference-guided iterative reconstruction method for rebuilding a black-box audio engine using controlled differential comparisons."
+image: /assets/images/reference-guided-iterative-reconstruction/hero.png
 tags:
   - audio
   - testing
@@ -19,7 +20,9 @@ A few weeks ago, I bought a ROLI [Seaboard Block](https://www.youtube.com/watch?
 
 [Equator2](https://roli.com/us/product/equator2) is ROLI's software synthesizer, which uses per-note pitch bend, vertical slide, and finger pressure to modulate individual voices within a chord. Although third-party MPE synthesizers accept input from the Seaboard Block, preserving the behavior of existing Equator2 presets without relying on vendor maintenance or authorization requires an independent preset editor and synthesis engine.
 
-As an experiment, I decided to build that replacement, [Solstice](https://github.com/sabbour/solstice), without access to Equator2's source code. I adopted reference-guided iterative reconstruction from the outset.
+As an experiment, I decided to build that replacement, [Solstice](https://sabbour.me/solstice), without access to Equator2's source code. I adopted reference-guided iterative reconstruction from the outset.
+
+[![Solstice logo linking to the Solstice project website](/assets/images/reference-guided-iterative-reconstruction/solstice-wordmark.svg)](https://sabbour.me/solstice)
 
 ## 2. Reference-guided iterative reconstruction
 
@@ -86,19 +89,22 @@ Every test run logs its engine build hashes, fixed inputs, tolerances, and pass/
 
 ## 5. Preset comparisons
 
-Use the tabs or arrows below to switch between two reconstructed examples. Inside each slide, toggle between **Equator2** and **Solstice** while playing to compare both renders at the same timestamp.
+Numbers alone do not show how waveform alignment translates into sound. The examples below pair Equator2 and Solstice renders across distinct synthesis paths, showing the full-window waveforms, the sample-by-sample residual on the same vertical scale, a zoomed transient or cycle view, and the measured metrics from Section 3.2.
+
+Use the tabs or arrows to switch between examples. Inside each slide, toggle between **Equator2** and **Solstice** while playing to compare both renders at the same timestamp.
 
 <section class="preset-carousel" aria-label="Preset audio and waveform comparisons" tabindex="0">
   <div class="preset-carousel__bar">
     <div class="preset-carousel__tabs" role="tablist" aria-label="Preset examples">
       <button type="button" class="preset-carousel__tab" role="tab" aria-selected="true">Digital wavetable</button>
       <button type="button" class="preset-carousel__tab" role="tab" aria-selected="false">Nylon guitar sampler</button>
+      <button type="button" class="preset-carousel__tab" role="tab" aria-selected="false">All Consuming Lead (MPE)</button>
     </div>
     <div class="preset-carousel__nav">
       <button type="button" class="preset-carousel__btn" data-carousel-prev aria-label="Previous preset" disabled>
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <span class="preset-carousel__counter" aria-live="polite">1 / 2</span>
+      <span class="preset-carousel__counter" aria-live="polite">1 / 3</span>
       <button type="button" class="preset-carousel__btn" data-carousel-next aria-label="Next preset">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
@@ -174,6 +180,40 @@ Use the tabs or arrows below to switch between two reconstructed examples. Insid
           <div class="preset-carousel__metric"><dt>Repeat variation</dt><dd>0.000000</dd></div>
         </dl>
       </article>
+      <article class="preset-carousel__slide" aria-hidden="true">
+        <header class="preset-carousel__header">
+          <h3>All Consuming Lead: single long MPE note</h3>
+          <p>Factory MPE preset playing one held D3 note (4.2 s) with all five MPE dimensions active: Strike (vel 100 at 0.05 s), Slide ramp (CC74 64 to 127, 0.50 to 1.70 s), Press swell (0 to 115 to 30, 1.40 to 2.60 s), Glide (+2 semitones, 2.00 to 2.90 s), and Lift (release vel 90 at 3.20 s).</p>
+        </header>
+        <div class="ab-player" data-active="equator2">
+          <audio preload="metadata" data-engine="equator2" src="/assets/audio/reference-guided-iterative-reconstruction/all-consuming-lead-equator2.mp3"></audio>
+          <audio preload="metadata" data-engine="solstice" src="/assets/audio/reference-guided-iterative-reconstruction/all-consuming-lead-solstice.mp3"></audio>
+          <button type="button" class="ab-player__play" aria-label="Play audio">
+            <svg data-icon-play width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1.2v11.6L11 7 1 1.2z"/></svg>
+            <svg data-icon-pause width="12" height="14" viewBox="0 0 12 14" fill="currentColor" style="display:none" aria-hidden="true"><rect x="1" y="1" width="3.5" height="12" rx="1"/><rect x="7.5" y="1" width="3.5" height="12" rx="1"/></svg>
+          </button>
+          <div class="ab-player__switch" role="group" aria-label="Audio engine">
+            <button type="button" class="ab-player__source" data-engine="equator2" aria-pressed="true">Equator2</button>
+            <button type="button" class="ab-player__source" data-engine="solstice" aria-pressed="false">Solstice</button>
+          </div>
+          <div class="ab-player__timeline">
+            <div class="ab-player__scrub" role="slider" tabindex="0" aria-label="Audio position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="ab-player__rail"><div class="ab-player__fill"></div></div>
+            </div>
+            <span class="ab-player__time">0:00 / 0:04</span>
+          </div>
+        </div>
+        <figure class="preset-carousel__figure">
+          <img src="/assets/images/reference-guided-iterative-reconstruction/figure-6-all-consuming-lead-mpe.png" alt="Three-panel MPE comparison of Equator2 and Solstice on All Consuming Lead over a 4.2-second held D3 note: amplitude envelopes across Strike, Slide, Press, Glide, and Lift intervals, followed by matched Equator2 and Solstice spectrograms showing the Slide harmonic bloom and Glide pitch bend">
+        </figure>
+        <dl class="preset-carousel__metrics">
+          <div class="preset-carousel__metric"><dt>Equator2 RMS</dt><dd>0.188427</dd></div>
+          <div class="preset-carousel__metric"><dt>Solstice RMS</dt><dd>0.301415</dd></div>
+          <div class="preset-carousel__metric"><dt>Envelope corr (r)</dt><dd>0.7546</dd></div>
+          <div class="preset-carousel__metric"><dt>Stereo side RMS</dt><dd>0.103752 / 0.059636</dd></div>
+          <div class="preset-carousel__metric"><dt>Note duration</dt><dd>4.20 s (5D MPE)</dd></div>
+        </dl>
+      </article>
     </div>
   </div>
 </section>
@@ -185,8 +225,3 @@ Reference-guided iterative reconstruction combines two established ideas into an
 The same architecture applies to other black-box replacements. A legacy rules engine can be reconstructed by replaying production requests, comparing decisions and state transitions, and perturbing single fields near decision boundaries. A document renderer can use an existing document corpus to rank unsupported layout rules and verify each addition in isolation. A hardware simulator can use controlled stimuli to match response and settling times against a physical instrument.
 
 Each domain requires controllable inputs, observable outputs, and domain-relevant agreement criteria. Passing tests establish behavioral agreement over the tested conditions. Different internal algorithms can satisfy the same behavioral contract.
-
-## References
-
-1. Lennart Ljung. *System Identification: Theory for the User*. 2nd ed., 1999.
-2. William M. McKeeman. "Differential Testing for Software." *Digital Technical Journal*, 10(1), 1998.
