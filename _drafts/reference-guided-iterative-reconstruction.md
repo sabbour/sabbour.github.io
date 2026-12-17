@@ -11,15 +11,15 @@ tags:
 
 ## Abstract
 
-I present *reference-guided iterative reconstruction*, a method for rebuilding an audio engine when the original program can be executed but its source code is unavailable. The method treats the original program as a behavioral reference and uses controlled experiments to specify one subsystem at a time. Each subsystem is characterized under matched inputs, implemented against explicit comparison tolerances, and locked into a regression suite before moving to the next stage. I apply this method to reconstruct the synthesis engine of Equator2 in [Solstice](https://github.com/sabbour/solstice) across editable preset parameters, individual effects, the shared signal path, and a corpus of installed presets. Two musical examples show how waveform comparisons and listening evaluate the end-to-end result.
+I present *reference-guided iterative reconstruction*, a method for rebuilding a complex software program when the original program can be executed but its source code is unavailable. The method treats the original program as a behavioral reference and uses controlled experiments to specify one subsystem at a time. Each subsystem is characterized under matched inputs, implemented against explicit comparison tolerances, and locked into a regression suite before moving to the next stage.
 
 ## 1. Background and motivation
 
-This project addresses a software-longevity dependency for expressive MIDI hardware. ROLI launched the [Seaboard Block](https://musictech.com/news/roli-launches-seaboard-block/) on June 8, 2017, as a compact MIDI Polyphonic Expression (MPE) controller with a continuous key surface. In [Equator2](https://roli.com/us/product/equator2), ROLI's software synthesizer, per-note pitch bend, vertical slide, and finger pressure modulate individual voices within a chord.
+A few weeks ago, I bought a ROLI [Seaboard Block](https://www.youtube.com/watch?v=6SCug5kUsBs), a compact [MIDI Polyphonic Expression (MPE)](https://midi.org/mpe-midi-polyphonic-expression) controller with a continuous key surface launched in 2017. ROLI Ltd went insolvent in 2021 and [again in 2026](https://find-and-update.company-information.service.gov.uk/company/13407346/insolvency), placing uncertainty on the future of the software powering the controller.
 
-Corporate continuity for that software became uncertain after two insolvencies. The original ROLI Ltd entered administration in August 2021, and its successor, Luminary Roli Limited, entered administration in October 2026 ([Companies House](https://find-and-update.company-information.service.gov.uk/company/13407346/insolvency)). Although third-party MPE synthesizers accept input from the Seaboard Block, preserving the behavior of existing Equator2 presets without relying on vendor maintenance or authorization requires an independent preset editor and synthesis engine.
+[Equator2](https://roli.com/us/product/equator2) is ROLI's software synthesizer, which uses per-note pitch bend, vertical slide, and finger pressure to modulate individual voices within a chord. Although third-party MPE synthesizers accept input from the Seaboard Block, preserving the behavior of existing Equator2 presets without relying on vendor maintenance or authorization requires an independent preset editor and synthesis engine.
 
-To build that replacement, [Solstice](https://github.com/sabbour/solstice), without access to Equator2's source code, I adopted reference-guided iterative reconstruction from the outset.
+As an experiment, I decided to build that replacement, [Solstice](https://github.com/sabbour/solstice), without access to Equator2's source code. I adopted reference-guided iterative reconstruction from the outset.
 
 ## 2. Reference-guided iterative reconstruction
 
@@ -32,25 +32,30 @@ Reference-guided iterative reconstruction solves both problems by organizing dev
 3. Implement the subsystem in a narrow slice against explicit audio, control-direction, and byte-preservation criteria.
 4. Rerun the isolated suite, the shared signal-path suite, and the preset corpus to confirm that the new behavior holds in context and that no prior pass regressed.
 
-Applying this sequence to the phaser illustrates the workflow. The corpus inventory ranked the phaser as a high-impact target, affecting 321 installed presets and templates. Isolating the phaser first kept source, filter, and modulation differences out of the measurement. Once its parameter response matched Equator2 in isolation, full-preset runs validated integration.
-
 ## 3. Experimental method
 
-### 3.1 Matched inputs and isolated effects
+### 3.1 End-to-end and isolated comparisons
 
-The test harness runs comparisons at two points in the signal chain. In an end-to-end comparison, both Equator2 and Solstice load identical preset settings and receive identical note events and control changes at matched timestamps. Each engine generates its own audio. End-to-end runs measure what a player hears from the complete instrument.
+A synthesizer turns note and gesture events into audio through a chain of stages: sound sources (wavetables, samples, noise, and granular engines), filters and routing, and an effects rack. Comparing only the final stereo output measures what a player hears, but any discrepancy in an early stage propagates downstream and obscures whether a later effect is accurate.
 
-In an isolated effect comparison, the comparison begins after the source stage. I capture the reference signal with the effect mix set to zero and verify that it matches an empty rack. Those dry stereo samples feed directly into Solstice's effect processor, and its output is compared against the reference wet output. Isolating the dry input removes source-stage differences from the effect measurement.
+To separate whole-instrument behavior from single-stage behavior, the test harness runs comparisons at two points in that chain:
 
-> **Figure 1 placeholder.** Show both setups. The end-to-end path starts with a shared note timeline and preset settings. The isolated path starts with a shared dry stereo signal.
+1. End-to-end comparison: Equator2 and Solstice load identical preset settings and receive the same MIDI notes, MPE gestures, and control changes at matched timestamps at a fixed sample rate (48 kHz, 512-sample blocks) and tempo (120 BPM). Each engine renders its own stereo output from start to finish.
+2. Isolated effect comparison: to test one effect without source or filter differences, I render Equator2 with the target effect's mix set to zero and verify that the output matches an empty effects rack, confirming there is no hidden coloration or latency from the slot. That dry stereo signal feeds directly into Solstice's `EffectRack` processor, and Solstice's wet output is compared against Equator2's wet output under the same effect settings.
 
-### 3.2 Output measurements
+![Diagram showing the end-to-end comparison path through Equator2 and Solstice SourceProcessor, FilterProcessor, and EffectRack alongside the isolated effect comparison path using a verified dry stereo signal](/assets/images/reference-guided-iterative-reconstruction/figure-1-comparison-paths.svg)
 
-Both renders are compared over the same time window after compensating for reported latency. Output RMS summarizes signal level. *Residual RMS* is the RMS of the sample-by-sample difference between the two aligned waveforms. Two renders can share the same output RMS even when an echo arrives late. The residual registers that timing offset, and an onset measurement or waveform plot locates it.
+### 3.2 Output measurements and acceptance criteria
 
-Additional metrics target specific signal properties. Peak level records maximum amplitude. Stereo side level measures the difference between left and right channels. Spectral and envelope profiles track frequency distribution and amplitude over time.
+Comparing audio from two synthesizers cannot rely on bit-exact sample equality. Even when given identical inputs, a reference synthesizer can vary across repeated runs due to noise generators, free-running modulators, and host state. To account for this, the harness separates exact invariants from bounded audio measurements.
 
-Repeated runs of the reference engine measure its baseline variation under identical inputs. That repeat variance is recorded separately from the comparison tolerance applied to Solstice, and Solstice runs its own repeatability check. Unedited presets carry an exact byte-level invariant: opening and saving a preset without edits must produce identical bytes.
+For every test case, both renders are aligned over the same analysis window after compensating for reported plug-in latency. The harness then computes metrics targeting distinct failure modes:
+
+1. Level and timing: output RMS summarizes overall loudness, while *residual RMS* measures the RMS of the sample-by-sample difference between the two aligned waveforms. Two renders can match in overall loudness even when a delay echo arrives late. The residual catches that offset, and an onset measurement locates when the sound starts.
+2. Dynamics and stereo image: peak level records maximum amplitude, envelope profiles track amplitude decay over time, and stereo side level measures the difference between left and right channels.
+3. Tone and control response: spectral profiles compare frequency balance across bands, and control-direction checks verify that turning a parameter moves the sound in the same direction in both engines.
+
+Each test runs Equator2 multiple times on the same input to record its run-to-run variation alongside Solstice's comparison tolerance. Solstice runs its own repeat check to confirm deterministic output.
 
 ### 3.3 Verifying editable preset parameters
 
@@ -61,6 +66,8 @@ For each parameter, Solstice writes modified preset files and loads them into th
 1. Value readback: after loading the edited preset file, the plug-in reports the same parameter value that Solstice wrote.
 2. Range limits: setting a parameter to its minimum or maximum stays within legal bounds without disturbing neighboring controls.
 3. Audible effect: moving the parameter from minimum to maximum changes the rendered audio by more than the `noise A` and `noise B` baseline variation, confirming that the parameter changes the sound.
+
+![Diagram showing the four-load parameter verification protocol: Solstice writes noise A, noise B, minimum, and maximum preset variants, loads each into Equator2 VST3 under the same note input, and checks value readback, range limits, and audible audio change above baseline noise](/assets/images/reference-guided-iterative-reconstruction/figure-2-parameter-verification.svg)
 
 ## 4. Multi-scale evaluation and execution
 
@@ -95,7 +102,7 @@ As an end-to-end validation case for the phaser milestone, the representative la
 
 > **Input placeholder.** Show the preset settings relevant to the phaser, the notes and velocities, and the interval after note release.
 >
-> **Figure 2 placeholder.** Show the aligned outputs at the same scale, then the residual waveform. Mark the note release and the region where the effect is easiest to hear.
+> **Figure 3 placeholder.** Show the aligned outputs at the same scale, then the residual waveform. Mark the note release and the region where the effect is easiest to hear.
 >
 > **Listening placeholder.** Add reference and replacement clips of the same phrase at the same playback gain. Because earlier revisions rejected the preset before phaser support landed, only the post-implementation comparison is plotted.
 
@@ -112,7 +119,7 @@ A bell preset validates time-varying control routing. A performance macro raises
 
 > **Input placeholder.** Show the note timeline and the macro values and times.
 >
-> **Figure 3 placeholder.** Mark the control change on the aligned waveforms. Show the residual before and after the change and report RMS over both intervals.
+> **Figure 4 placeholder.** Mark the control change on the aligned waveforms. Show the residual before and after the change and report RMS over both intervals.
 >
 > **Listening placeholder.** Add the paired clips and indicate where to listen for the second voice.
 

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" width="920" height="330" role="img" aria-labelledby="fig2-title fig2-desc">
+  <title id="fig2-title">Figure 2: Four-load verification protocol for each editable preset parameter</title>
+  <desc id="fig2-desc">Flow diagram showing Solstice writing four preset variants (noise A, noise B, minimum, and maximum) for one editable parameter, loading each into the Equator2 VST3 plug-in under the same note input, and checking value readback, range limits, and audible audio change above baseline noise.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.25; rx: 8; }
+      .panel-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .box-sol { fill: #ecfdf5; stroke: #059669; stroke-width: 1.25; rx: 6; }
+      .box-var { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.15; rx: 5; }
+      .box-ref { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.25; rx: 6; }
+      .box-check { fill: #fefce8; stroke: #ca8a04; stroke-width: 1.25; rx: 6; }
+      .label-bold { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 600; fill: #0f172a; text-anchor: middle; }
+      .label-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .label-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 600; fill: #1e293b; text-anchor: middle; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 1.5; marker-end: url(#arrow); }
+      .caption { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10.5px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="920" height="330"/>
+  <rect class="panel" x="14" y="14" width="892" height="302"/>
+  <text class="panel-title" x="30" y="38">Four-load verification per editable parameter (repeated across all 452 parameters)</text>
+
+  <!-- Step 1: Solstice writes 4 preset variants -->
+  <rect class="box-sol" x="30" y="112" width="166" height="104"/>
+  <text class="label-bold" x="113" y="140">Solstice Preset Writer</text>
+  <text class="label-sub" x="113" y="159">Select 1 of 452 parameters</text>
+  <text class="label-sub" x="113" y="176">Emit 4 modified preset files</text>
+  <text class="label-sub" x="113" y="193">under a fixed test patch</text>
+
+  <!-- 4 variant boxes -->
+  <rect class="box-var" x="234" y="60" width="152" height="42"/>
+  <text class="label-mono" x="310" y="78">1. noise A</text>
+  <text class="label-sub" x="310" y="93">Unchanged baseline</text>
+
+  <rect class="box-var" x="234" y="114" width="152" height="42"/>
+  <text class="label-mono" x="310" y="132">2. noise B</text>
+  <text class="label-sub" x="310" y="147">Unchanged baseline</text>
+
+  <rect class="box-var" x="234" y="168" width="152" height="42"/>
+  <text class="label-mono" x="310" y="186">3. minimum</text>
+  <text class="label-sub" x="310" y="201">Lowest legal value</text>
+
+  <rect class="box-var" x="234" y="222" width="152" height="42"/>
+  <text class="label-mono" x="310" y="240">4. maximum</text>
+  <text class="label-sub" x="310" y="255">Highest legal value</text>
+
+  <!-- Step 2: Equator2 VST3 -->
+  <rect class="box-ref" x="434" y="98" width="184" height="128"/>
+  <text class="label-bold" x="526" y="128">Equator2.vst3</text>
+  <text class="label-sub" x="526" y="147">Load each preset file</text>
+  <text class="label-sub" x="526" y="164">Play identical fixed note</text>
+  <text class="label-sub" x="526" y="184">Return:</text>
+  <text class="label-sub" x="526" y="201">• Parameter readback</text>
+  <text class="label-sub" x="526" y="215">• Rendered stereo audio</text>
+
+  <!-- Step 3: Three checks -->
+  <rect class="box-check" x="664" y="60" width="224" height="58"/>
+  <text class="label-bold" x="776" y="81">1. Value readback</text>
+  <text class="label-sub" x="776" y="99">Plug-in reports written min / max</text>
+
+  <rect class="box-check" x="664" y="133" width="224" height="58"/>
+  <text class="label-bold" x="776" y="154">2. Range limits</text>
+  <text class="label-sub" x="776" y="172">Bounds hold; neighbors unchanged</text>
+
+  <rect class="box-check" x="664" y="206" width="224" height="58"/>
+  <text class="label-bold" x="776" y="227">3. Audible effect</text>
+  <text class="label-sub" x="776" y="245">Δ(min, max) &gt; Δ(noise A, noise B)</text>
+
+  <!-- Arrows: Solstice -> 4 variants -->
+  <path class="arrow" d="M 196 140 L 214 140 L 214 81 L 232 81"/>
+  <path class="arrow" d="M 196 156 L 214 156 L 214 135 L 232 135"/>
+  <path class="arrow" d="M 196 172 L 214 172 L 214 189 L 232 189"/>
+  <path class="arrow" d="M 196 188 L 214 188 L 214 243 L 232 243"/>
+
+  <!-- Arrows: 4 variants -> Equator2 -->
+  <path class="arrow" d="M 386 81 L 410 81 L 410 132 L 432 132"/>
+  <path class="arrow" d="M 386 135 L 410 135 L 410 152 L 432 152"/>
+  <path class="arrow" d="M 386 189 L 410 189 L 410 172 L 432 172"/>
+  <path class="arrow" d="M 386 243 L 410 243 L 410 192 L 432 192"/>
+
+  <!-- Arrows: Equator2 -> 3 checks -->
+  <path class="arrow" d="M 618 134 L 640 134 L 640 89 L 662 89"/>
+  <path class="arrow" d="M 618 162 L 662 162"/>
+  <path class="arrow" d="M 618 190 L 640 190 L 640 235 L 662 235"/>
+
+  <text class="caption" x="30" y="298">Baseline pair (noise A, noise B) sets the plug-in's run-to-run variation threshold for that exact preset.</text>
+</svg>
