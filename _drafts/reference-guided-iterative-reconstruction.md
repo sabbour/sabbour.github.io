@@ -69,24 +69,18 @@ For each parameter, Solstice writes modified preset files and loads them into th
 
 ![Diagram showing the four-load parameter verification protocol: Solstice writes noise A, noise B, minimum, and maximum preset variants, loads each into Equator2 VST3 under the same note input, and checks value readback, range limits, and audible audio change above baseline noise](/assets/images/reference-guided-iterative-reconstruction/figure-2-parameter-verification.svg)
 
-## 4. Multi-scale evaluation and execution
+## 4. Putting the four test layers together
 
-To verify the reconstruction systematically, the harness partitions testing into four scales.
+Reconstructing a synthesizer requires both broad coverage across real presets and narrow isolation of individual stages. The harness coordinates the four test layers introduced in Sections 2 and 3:
 
-| Scale | Target behavior | Recorded scope |
+| Layer | What it tests | Scope |
 | --- | --- | --- |
-| Preset parameters | Value readback, range limits, and audible sound changes when editing individual controls | 452 editable parameters tested inside the VST3 plug-in |
-| Core signal path | Sources, filters, routing, modulation, and levels | 136 render pairs across 42 cases and six anchor checks |
-| Effects | Individual controls, isolated effects, and rack combinations | 556 frozen cases (477 effect cases and 79 rack cases) |
-| Installed presets | Parsing, asset resolution, and playback of real preset combinations | 2,434 installed preset paths |
+| Preset parameters | Value readback, range limits, and audible sound changes when editing individual controls | All 452 editable controls in the Equator2 preset format |
+| Isolated effects | Individual effect controls, single processors, and rack combinations | 556 fixed cases covering Equator2's 15 effect types and multi-slot rack combinations |
+| End-to-end signal path | Sources, filters, routing, modulation, and levels under matched MIDI and MPE input | 42 fixed cases covering sources, filters, routing, modulation, and MPE gestures (run with repeats to measure baseline variation) |
+| Installed presets | Parsing, asset resolution, and playback of real preset combinations | All 2,434 factory and Soundpack preset files installed with Equator2 |
 
-Each scale plays a distinct role in the loop. The parameter sweep confirms that Solstice can edit each control in a preset file and that Equator2 responds to it. The installed-preset corpus prioritizes which capabilities to build next and tests generalization across real parameter combinations. Isolated effect fixtures specify exact control behavior. The core signal-path suite guards shared synthesis, routing, and filter stages across all presets.
-
-Every test run writes its build hashes, input fixtures, comparison tolerances, and pass/fail verdicts to a durable evidence ledger. That ledger also governs AI-assisted implementation. Each agent task is scoped to one recorded target from the ledger, paired with its exact reproduction inputs and acceptance bounds. A proposed change merges only after passing its target suite and replaying all previously passing cases without regression.
-
-Concrete cases illustrate how the four scales catch different classes of behavior. On preset parsing, the corpus inventory grouped five older format variants with structural edge cases, including duplicate Math parameter records in `8bit Syncovox`, into one bounded parser update verified for compilation, audible playback, and byte-identical unedited saves across 11 representative presets. On audio processing, isolating the native phaser across 27 fixture cases achieved a maximum residual RMS of `0.0000881` with all nine controls matching Equator2's direction. Re-running the 2,434-path library audit after that change increased passing paths from 922 to 1,250 with zero regressions.
-
-The parameter sweep and core signal-path suite catch finer interactions that a library scan alone misses. Testing all 452 editable parameters inside the VST3 plug-in separates controls that merely round-trip in file bytes from controls that actively alter audio, exposing cases where a control requires a specific active module in the test patch. Similarly, the core signal-path and MPE gesture fixtures isolate filter transfer discrepancies across individual topologies and per-note expression routes, such as the Slide-driven response on `12 String Steel Guitar`.
+Every test run logs its engine build hashes, fixed inputs, tolerances, and pass/fail results to a shared evidence ledger. Coding agents work directly from that ledger: each task takes one failing entry, its reproduction inputs, and its acceptance tolerances, then proposes a focused code change. A change merges only when the target case passes and every previously passing case across all four layers still passes.
 
 ## 5. Preset comparisons
 
