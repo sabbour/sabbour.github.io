@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Reference-guided iterative reconstruction of a black-box audio engine"
+date: 2026-12-17T21:00:00.000Z
 description: "A reference-guided iterative reconstruction method for rebuilding a black-box audio engine using controlled differential comparisons."
 image: /assets/images/reference-guided-iterative-reconstruction/hero.png
 tags:
