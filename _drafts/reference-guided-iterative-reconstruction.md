@@ -80,9 +80,9 @@ Reconstructing a synthesizer requires both broad coverage across real presets an
 | End-to-end signal path | Sources, filters, routing, modulation, and levels under matched MIDI and MPE input | 42 fixed cases covering sources, filters, routing, modulation, and MPE gestures (run with repeats to measure baseline variation) |
 | Installed presets | Parsing, asset resolution, and playback of real preset combinations | All 2,434 factory and Soundpack preset files installed with Equator2 |
 
-Every test run logs its engine build hashes, fixed inputs, tolerances, and pass/fail results to a shared evidence ledger. Coding agents work directly from that ledger: each task takes one failing entry, its reproduction inputs, and its acceptance tolerances, then proposes a focused code change. A change merges only when the target case passes and every previously passing case across all four layers still passes.
+Every test run logs its engine build hashes, fixed inputs, tolerances, and pass/fail results to a shared evidence ledger. I used Astra-6.3 to evaluate the ledger and create each scoped coding-agent task around one failing entry, its reproduction inputs, and its acceptance tolerances, and MAI Code 2 to implement the focused code change. A change merges only when the target case passes and every previously passing case across all four layers still passes.
 
-![Diagram showing the four test layers feeding results into a shared evidence ledger, which scopes focused coding-agent tasks gated on passing the target case with zero regressions across all four layers](/assets/images/reference-guided-iterative-reconstruction/figure-3-four-layer-loop.svg)
+![Diagram showing the four test layers feeding results into a shared evidence ledger, where Astra-6.3 evaluates the ledger to create scoped coding-agent tasks and MAI Code 2 implements focused code changes gated on passing the target case with zero regressions across all four layers](/assets/images/reference-guided-iterative-reconstruction/figure-3-four-layer-loop.svg)
 
 ## 5. Preset comparisons
 
