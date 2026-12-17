@@ -30,7 +30,7 @@ Reference-guided iterative reconstruction solves both problems by organizing dev
 1. Run the replacement against a frozen library of real presets to rank unimplemented constructs by prevalence.
 2. Isolate one target stage under controlled inputs so its transfer behavior can be measured independently of upstream or downstream stages.
 3. Implement the subsystem in a narrow slice against explicit audio, control-direction, and byte-preservation criteria.
-4. Rerun the isolated suite, the shared signal-path suite, and the preset corpus to confirm that the new behavior holds in context and that no prior pass regressed.
+4. Rerun the isolated suite, the end-to-end signal-path suite, and the preset corpus to confirm that the new behavior holds in context and that no prior pass regressed.
 
 ## 3. Experimental method
 
