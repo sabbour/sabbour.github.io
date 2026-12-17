@@ -101,6 +101,7 @@ Use the tabs or arrows to switch between examples. Inside each slide, toggle bet
   <div class="preset-carousel__bar">
     <div class="preset-carousel__tabs" role="tablist" aria-label="Preset examples">
       <button type="button" class="preset-carousel__tab" role="tab" aria-selected="true">All Consuming Lead (before &amp; after)</button>
+      <button type="button" class="preset-carousel__tab" role="tab" aria-selected="false">Multi-track EDM showcase (28 s)</button>
       <button type="button" class="preset-carousel__tab" role="tab" aria-selected="false">Digital wavetable</button>
       <button type="button" class="preset-carousel__tab" role="tab" aria-selected="false">Nylon guitar sampler</button>
     </div>
@@ -108,7 +109,7 @@ Use the tabs or arrows to switch between examples. Inside each slide, toggle bet
       <button type="button" class="preset-carousel__btn" data-carousel-prev aria-label="Previous preset" disabled>
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <span class="preset-carousel__counter" aria-live="polite">1 / 3</span>
+      <span class="preset-carousel__counter" aria-live="polite">1 / 4</span>
       <button type="button" class="preset-carousel__btn" data-carousel-next aria-label="Next preset">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
@@ -150,6 +151,40 @@ Use the tabs or arrows to switch between examples. Inside each slide, toggle bet
           <div class="preset-carousel__metric"><dt>Stereo side (Eq2 / Sol)</dt><dd>0.0640 / 0.0627</dd></div>
           <div class="preset-carousel__metric"><dt>Slide RMS lift</dt><dd>+5.1% to +16.2%</dd></div>
           <div class="preset-carousel__metric"><dt>Envelope corr (r)</dt><dd>0.7546 to 0.7630</dd></div>
+        </dl>
+      </article>
+      <article class="preset-carousel__slide" aria-hidden="true">
+        <header class="preset-carousel__header">
+          <h3>Multi-track EDM arrangement (128 BPM)</h3>
+          <p>A 28-second multi-track arrangement in A minor combining three factory presets rendered identically through both engines: <code>Clean EDM Pluck</code> (16th-note arpeggio), <code>Firm Hybrid Pulse Bass</code> (MPE bassline), and <code>All Consuming Lead</code> (MPE lead with pitch glides, Slide sweeps, and Press swells). Both mixes use identical per-track weights and shared headroom.</p>
+        </header>
+        <div class="ab-player" data-active="equator2">
+          <audio preload="metadata" data-engine="equator2" src="/assets/audio/reference-guided-iterative-reconstruction/solstice-epic-edm-equator2.mp3"></audio>
+          <audio preload="metadata" data-engine="solstice" src="/assets/audio/reference-guided-iterative-reconstruction/solstice-epic-edm-solstice.mp3"></audio>
+          <button type="button" class="ab-player__play" aria-label="Play audio">
+            <svg data-icon-play width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1.2v11.6L11 7 1 1.2z"/></svg>
+            <svg data-icon-pause width="12" height="14" viewBox="0 0 12 14" fill="currentColor" style="display:none" aria-hidden="true"><rect x="1" y="1" width="3.5" height="12" rx="1"/><rect x="7.5" y="1" width="3.5" height="12" rx="1"/></svg>
+          </button>
+          <div class="ab-player__switch" role="group" aria-label="Audio engine">
+            <button type="button" class="ab-player__source" data-engine="equator2" aria-pressed="true">Equator2</button>
+            <button type="button" class="ab-player__source" data-engine="solstice" aria-pressed="false">Solstice</button>
+          </div>
+          <div class="ab-player__timeline">
+            <div class="ab-player__scrub" role="slider" tabindex="0" aria-label="Audio position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="ab-player__rail"><div class="ab-player__fill"></div></div>
+            </div>
+            <span class="ab-player__time">0:00 / 0:28</span>
+          </div>
+        </div>
+        <figure class="preset-carousel__figure">
+          <img src="/assets/images/reference-guided-iterative-reconstruction/figure-7-solstice-epic-edm.png" alt="Three-panel comparison of Equator2 and Solstice on a 28-second multi-track EDM arrangement at 128 BPM: 50 ms amplitude envelopes (correlation r = 0.9598, +1.02 dB level difference) above matched Equator2 and Solstice log-frequency spectrograms from 50 Hz to 10 kHz">
+        </figure>
+        <dl class="preset-carousel__metrics">
+          <div class="preset-carousel__metric"><dt>Envelope corr (r)</dt><dd>0.9598</dd></div>
+          <div class="preset-carousel__metric"><dt>Loudness gap</dt><dd>+1.02 dB</dd></div>
+          <div class="preset-carousel__metric"><dt>Bass / Pluck / Lead r</dt><dd>0.982 / 0.982 / 0.972</dd></div>
+          <div class="preset-carousel__metric"><dt>Peak (Eq2 / Sol)</dt><dd>0.6524 / 0.8913</dd></div>
+          <div class="preset-carousel__metric"><dt>Clipped samples</dt><dd>0 / 0</dd></div>
         </dl>
       </article>
       <article class="preset-carousel__slide" aria-hidden="true">
