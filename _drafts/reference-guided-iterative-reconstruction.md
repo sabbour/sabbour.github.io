@@ -11,7 +11,7 @@ tags:
 
 ## Abstract
 
-I present *reference-guided iterative reconstruction*, a method for rebuilding an audio engine when the original program can be executed but its source code is unavailable. The method treats the original program as a behavioral reference and uses controlled experiments to specify one subsystem at a time. Each subsystem is characterized under matched inputs, implemented against explicit comparison tolerances, and locked into a regression suite before moving to the next stage. I apply this method to reconstruct the synthesis engine of Equator2 in [Solstice](https://github.com/sabbour/solstice) across editable preset fields, individual effects, the shared signal path, and a corpus of installed presets. Two musical examples show how waveform comparisons and listening evaluate the end-to-end result.
+I present *reference-guided iterative reconstruction*, a method for rebuilding an audio engine when the original program can be executed but its source code is unavailable. The method treats the original program as a behavioral reference and uses controlled experiments to specify one subsystem at a time. Each subsystem is characterized under matched inputs, implemented against explicit comparison tolerances, and locked into a regression suite before moving to the next stage. I apply this method to reconstruct the synthesis engine of Equator2 in [Solstice](https://github.com/sabbour/solstice) across editable preset parameters, individual effects, the shared signal path, and a corpus of installed presets. Two musical examples show how waveform comparisons and listening evaluate the end-to-end result.
 
 ## 1. Background and motivation
 
@@ -52,15 +52,15 @@ Additional metrics target specific signal properties. Peak level records maximum
 
 Repeated runs of the reference engine measure its baseline variation under identical inputs. That repeat variance is recorded separately from the comparison tolerance applied to Solstice, and Solstice runs its own repeatability check. Unedited presets carry an exact byte-level invariant: opening and saving a preset without edits must produce identical bytes.
 
-### 3.3 Real-host field verification
+### 3.3 Verifying editable preset parameters
 
-To verify that individual parameter edits round-trip cleanly and affect audio in the reference host, the harness runs an exhaustive field sweep directly against the real VST3 host across all 452 editable fields.
+To verify that every knob, switch, and setting in a preset file can be edited cleanly, the test suite runs an automated sweep across all 452 editable preset parameters using the actual Equator2 VST3 plug-in.
 
-For each field, the test executes four host loads under a deterministic preset context: two identical baseline loads (`noise A` and `noise B`) followed by boundary loads at the field's `minimum` and `maximum` values. The baseline pair measures the host's own run-to-run audio noise for that exact patch. The boundary pair verifies three properties:
+For each parameter, Solstice writes modified preset files and loads them into the plug-in four times under the same note input: twice with unchanged settings (`noise A` and `noise B`) to measure the plug-in's normal run-to-run variation, once with the parameter set to its lowest value (`minimum`), and once at its highest value (`maximum`). Those four loads check three things:
 
-1. Readback: the host reports the written parameter value after reload.
-2. Clamping: boundary values remain within legal schema limits without corrupting adjacent preset fields.
-3. Audible render delta: moving the field between its minimum and maximum values produces an audio difference larger than the `noise A`/`noise B` baseline, confirming that the parameter changes the audio output.
+1. Value readback: after loading the edited preset file, the plug-in reports the same parameter value that Solstice wrote.
+2. Range limits: setting a parameter to its minimum or maximum stays within legal bounds without disturbing neighboring controls.
+3. Audible effect: moving the parameter from minimum to maximum changes the rendered audio by more than the `noise A` and `noise B` baseline variation, confirming that the parameter changes the sound.
 
 ## 4. Multi-scale evaluation and execution
 
@@ -68,24 +68,24 @@ To track reconstruction progress systematically, the harness partitions verifica
 
 | Scale | Target behavior | Recorded scope |
 | --- | --- | --- |
-| Real-host fields | Parameter readback, boundary clamping, and audible render deltas across the preset schema | 452 editable fields loaded in the real VST3 host |
+| Preset parameters | Value readback, range limits, and audible sound changes when editing individual controls | 452 editable parameters tested inside the VST3 plug-in |
 | Foundation | Sources, filters, routing, modulation, and levels in the shared signal path | 136 render pairs across 42 cases and six anchor checks |
 | Effects | Individual controls, isolated effects, and rack combinations | 556 frozen cases (477 effect cases and 79 rack cases) |
 | Installed presets | Parsing, asset resolution, and playback of real preset combinations | 2,434 installed preset paths |
 
-Each scale plays a distinct role in the loop. The real-host field sweep validates that every editable schema field round-trips and drives sound in the reference host. The installed-preset corpus prioritizes which capabilities to schedule next and measures generalization across real parameter combinations. Isolated effect fixtures specify exact control behavior. The Foundation suite guards shared synthesis, routing, and filter stages across all presets.
+Each scale plays a distinct role in the loop. The parameter sweep confirms that Solstice can edit each control in a preset file and that the reference plug-in responds to it. The installed-preset corpus prioritizes which capabilities to schedule next and measures generalization across real parameter combinations. Isolated effect fixtures specify exact control behavior. The Foundation suite guards shared synthesis, routing, and filter stages across all presets.
 
 The same structure governs AI-assisted implementation. Each agent task is scoped to one recorded target from the ledger, paired with its exact reproduction inputs and acceptance tolerances. A proposed change merges only after passing its target suite and replaying all previously passing cases without regression. Every evidence record binds the verdict to specific engine builds, input fixtures, and comparison bounds.
 
 Progress across recent Solstice milestones reflects this staged execution:
 
-At the schema layer, the x64 Release real-host sweep passed readback and clamping on all 452 editable fields and confirmed audible render deltas on 431 of 452 fields. The remaining 21 fields are tracked in [#219](https://github.com/sabbour/solstice/issues/219), where deterministic preset contexts are being expanded so every parameter is exercised in an active signal path.
+At the parameter layer, the automated sweep inside the VST3 plug-in passed value readback and range limits on all 452 editable parameters and confirmed an audible change on 431 of them. The remaining 21 parameters are tracked in [#219](https://github.com/sabbour/solstice/issues/219), where the test presets are being adjusted so each control sits in an active audio path.
 
 At the parser layer, the corpus inventory grouped five older preset formats with structural edge cases, including duplicate Math parameter records in `8bit Syncovox`. A single targeted [parser slice](https://github.com/sabbour/solstice/pull/350) added support for all five forms and verified compilation, audible playback, and byte-identical unedited saves across 11 representative installed presets.
 
 At the effect layer, implementing the native phaser in [PR #344](https://github.com/sabbour/solstice/pull/344) satisfied all 27 isolated cases within tolerance (maximum residual RMS `0.0000881`), passed all 27 end-to-end cases, and matched Equator2's control direction across all nine parameters. At that revision, the [installed-library audit](https://github.com/sabbour/solstice/issues/286) rose from 922 to 1,250 passing paths across 2,434 scanned paths with zero regressions. That audit predates the parser slice and leaves 509 failing paths and 675 unsupported 1.x files queued for subsequent iterations.
 
-Remaining open tracks follow the same acceptance rules. On MPE expression routing, `12 String Steel Guitar` provides a concrete target for per-note Slide routing inside the native engine, separate from Studio Player's performance arpeggiator. Editor support for MPE connections in [PR #348](https://github.com/sabbour/solstice/pull/348) remains open until curve handles and real-host verification pass. In the Foundation suite, all 136 render pairs execute, with seven filter transfer cases tracked in [#340](https://github.com/sabbour/solstice/issues/340) awaiting native calibration.
+Remaining open tracks follow the same acceptance rules. On MPE expression routing, `12 String Steel Guitar` provides a concrete target for per-note Slide routing inside the native engine, separate from Studio Player's performance arpeggiator. Editor support for MPE connections in [PR #348](https://github.com/sabbour/solstice/pull/348) remains open until curve handles and VST3 plug-in tests pass. In the Foundation suite, all 136 render pairs execute, with seven filter transfer cases tracked in [#340](https://github.com/sabbour/solstice/issues/340) awaiting native calibration.
 
 ## 5. Preset comparisons
 
