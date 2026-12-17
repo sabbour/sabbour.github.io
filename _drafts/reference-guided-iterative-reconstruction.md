@@ -13,7 +13,15 @@ tags:
 
 I describe an approach to rebuilding an audio engine when the original program is available to run but its source code is unavailable. I use controlled experiments to infer how the original responds to changes in its inputs. I then compare the replacement with the original under matched conditions. The comparisons reveal missing functionality and guide changes to the implementation. I applied the method to individual effects, the shared signal path, and a library of installed presets. Two musical examples illustrate what waveform comparisons and listening can reveal about the result.
 
-## 1. A preset the replacement could not play
+## 1. Why I started Solstice
+
+ROLI launched the [Seaboard Block](https://musictech.com/news/roli-launches-seaboard-block/) on June 8, 2017. I bought one because its continuous key surface lets me shape each note as I play. In [Equator2](https://roli.com/us/product/equator2), ROLI's software synthesizer, I can bend one note in a chord, slide my finger, or press harder to change that note's sound. MIDI Polyphonic Expression (MPE) carries those gestures to the synth.
+
+The original ROLI Ltd entered administration in August 2021, and its successor, Luminary Roli Limited, entered administration in October 2026. [Companies House records](https://find-and-update.company-information.service.gov.uk/company/13407346/insolvency) confirm the later date. Other MPE synths work with the Seaboard. I wanted to keep playing my Equator2 presets with the same response to my fingers, without relying on ROLI to maintain and authorize its software.
+
+That was the starting point for [Solstice](https://github.com/sabbour/solstice): building an independent preset editor and synth engine that can play Equator2 presets. Loading a preset was the first test. Then I played the same chord in both synths, slid one finger, and compared the sound.
+
+## 2. A preset the replacement could not play
 
 A layered trance preset exposed a gap before the replacement produced a single sample. The preset used a phaser, and the replacement had no implementation for that effect. An audit of the installed library found 321 presets or templates that the replacement first rejected because they used this effect.
 
@@ -21,7 +29,7 @@ The audit identified what to build next. It did not establish how the phaser sho
 
 I call this approach *reference-guided iterative reconstruction*. A failed case provides evidence for a specific change. After the change, I run the same experiment again and replay the cases that already passed.
 
-## 2. Experimental method
+## 3. Experimental method
 
 ### Matched inputs and isolated effects
 
@@ -39,7 +47,7 @@ Other measurements answer more specific questions. Peak level records the larges
 
 Repeated runs measure how much the reference varies under the same conditions. That variation is separate from the differences I accept in the replacement. I record the limit used for each comparison and keep a separate repeatability check for the replacement. An untouched preset also has an exact requirement: opening and saving it without an edit must preserve its bytes.
 
-## 3. Testing at three scales
+## 4. Testing at three scales
 
 | Scale | What I test | Recorded scope |
 | --- | --- | --- |
@@ -53,9 +61,9 @@ When I use an AI agent to investigate, I give it one recorded failure and the co
 
 The counts show how broadly the method was applied. They do not describe a finished reconstruction. For example, the Foundation run completed all 136 pairs and reported seven filter mismatches.
 
-## 4. Musical preset comparisons
+## 5. Musical preset comparisons
 
-### 4.1 The layered trance preset
+### 5.1 The layered trance preset
 
 After the phaser was implemented, 27 isolated phaser cases met their comparison limits. The maximum residual RMS in that isolated set was 0.0000881 in linear sample units. The representative trance preset also rendered audible stereo audio in the replacement and retained identical bytes on an unedited save. The next comparison is the complete preset played through both engines.
 
@@ -72,7 +80,7 @@ After the phaser was implemented, 27 isolated phaser cases met their comparison 
 | Residual RMS | TBD |
 | Repeat variation in the reference | TBD |
 
-### 4.2 A bell preset with a performance control
+### 5.2 A bell preset with a performance control
 
 A bell preset exercises a different capability. A performance macro raises the level of a second source from zero and moves a filter cutoff. The experiment asks whether the same control change introduces the second voice in both engines and whether it alters the sound as expected.
 
@@ -84,7 +92,7 @@ A bell preset exercises a different capability. A performance macro raises the l
 
 <!-- Use publication-cleared renders for the figures and listening examples. Keep local campaign captures and report bundles out of the site repository. -->
 
-## 5. Applications and limits
+## 6. Applications and limits
 
 The inference step is *system identification*: use controlled inputs and measured outputs to propose a model of the behavior. The comparison step is *differential testing*: give two implementations matched inputs and compare the results. Here the steps form a development loop. The same reference helps determine what to build next and assess whether the resulting change works.
 
