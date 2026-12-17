@@ -24,7 +24,9 @@ A few weeks ago, I bought a ROLI [Seaboard Block](https://www.youtube.com/watch?
 
 As an experiment, I decided to build that replacement, [Solstice](https://sabbour.me/solstice), without access to Equator2's source code. I adopted reference-guided iterative reconstruction from the outset.
 
-[![Solstice logo linking to the Solstice project website](/assets/images/reference-guided-iterative-reconstruction/solstice-wordmark.svg)](https://sabbour.me/solstice)
+<p style="text-align: center; margin: 1.5rem 0;">
+  <a href="https://sabbour.me/solstice"><img src="/assets/images/reference-guided-iterative-reconstruction/solstice-wordmark.svg" alt="Solstice logo linking to the Solstice project website" style="width: 240px; max-width: 100%; height: auto;"></a>
+</p>
 
 ## 2. Reference-guided iterative reconstruction
 
