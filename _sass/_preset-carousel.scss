@@ -211,7 +211,13 @@
     color: $white;
   }
 
-  &[aria-pressed="true"][data-engine="solstice"] {
+  &[aria-pressed="true"][data-engine="solstice-before"] {
+    background: #dc2626;
+    color: $white;
+  }
+
+  &[aria-pressed="true"][data-engine="solstice"],
+  &[aria-pressed="true"][data-engine="solstice-after"] {
     background: #059669;
     color: $white;
   }
@@ -256,8 +262,13 @@
   transition: background-color 160ms ease;
 }
 
-.ab-player[data-active="solstice"] .ab-player__fill {
+.ab-player[data-active="solstice"] .ab-player__fill,
+.ab-player[data-active="solstice-after"] .ab-player__fill {
   background: #059669;
+}
+
+.ab-player[data-active="solstice-before"] .ab-player__fill {
+  background: #dc2626;
 }
 
 .ab-player__time {

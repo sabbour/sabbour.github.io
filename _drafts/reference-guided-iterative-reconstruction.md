@@ -98,12 +98,13 @@ Use the tabs or arrows to switch between examples. Inside each slide, toggle bet
     <div class="preset-carousel__tabs" role="tablist" aria-label="Preset examples">
       <button type="button" class="preset-carousel__tab" role="tab" aria-selected="true">Digital wavetable</button>
       <button type="button" class="preset-carousel__tab" role="tab" aria-selected="false">Nylon guitar sampler</button>
+      <button type="button" class="preset-carousel__tab" role="tab" aria-selected="false">All Consuming Lead (before &amp; after)</button>
     </div>
     <div class="preset-carousel__nav">
       <button type="button" class="preset-carousel__btn" data-carousel-prev aria-label="Previous preset" disabled>
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <span class="preset-carousel__counter" aria-live="polite">1 / 2</span>
+      <span class="preset-carousel__counter" aria-live="polite">1 / 3</span>
       <button type="button" class="preset-carousel__btn" data-carousel-next aria-label="Next preset">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
@@ -177,6 +178,42 @@ Use the tabs or arrows to switch between examples. Inside each slide, toggle bet
           <div class="preset-carousel__metric"><dt>Residual RMS</dt><dd>0.000022 (-61.3 dB)</dd></div>
           <div class="preset-carousel__metric"><dt>Stereo side RMS</dt><dd>0.005594 / 0.005593</dd></div>
           <div class="preset-carousel__metric"><dt>Repeat variation</dt><dd>0.000000</dd></div>
+        </dl>
+      </article>
+      <article class="preset-carousel__slide" aria-hidden="true">
+        <header class="preset-carousel__header">
+          <h3>All Consuming Lead: one iteration cycle on a 5D MPE note</h3>
+          <p>One held D3 note (4.2 s) driven through Strike, Slide (CC74 64 to 127), Press swell, Glide (+2 semitones), and Lift. Before the iteration, Solstice ran +4.08 dB hot, clipped 421 samples, narrowed the stereo image, and under-responded to Slide (+5.1% vs. +20.3%). After fixing native filter gain, unity master, legacy field upgrades, and per-note Filter 2 modulation routes, clipping dropped to zero, stereo width matched to 98%, and Slide opened up the sound (+16.2% vs. +12.6%).</p>
+        </header>
+        <div class="ab-player" data-active="equator2">
+          <audio preload="metadata" data-engine="equator2" src="/assets/audio/reference-guided-iterative-reconstruction/all-consuming-lead-equator2.mp3"></audio>
+          <audio preload="metadata" data-engine="solstice-before" src="/assets/audio/reference-guided-iterative-reconstruction/all-consuming-lead-solstice-before.mp3"></audio>
+          <audio preload="metadata" data-engine="solstice-after" src="/assets/audio/reference-guided-iterative-reconstruction/all-consuming-lead-solstice-after.mp3"></audio>
+          <button type="button" class="ab-player__play" aria-label="Play audio">
+            <svg data-icon-play width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1.2v11.6L11 7 1 1.2z"/></svg>
+            <svg data-icon-pause width="12" height="14" viewBox="0 0 12 14" fill="currentColor" style="display:none" aria-hidden="true"><rect x="1" y="1" width="3.5" height="12" rx="1"/><rect x="7.5" y="1" width="3.5" height="12" rx="1"/></svg>
+          </button>
+          <div class="ab-player__switch" role="group" aria-label="Audio engine">
+            <button type="button" class="ab-player__source" data-engine="equator2" aria-pressed="true">Equator2</button>
+            <button type="button" class="ab-player__source" data-engine="solstice-before" aria-pressed="false">Solstice (before)</button>
+            <button type="button" class="ab-player__source" data-engine="solstice-after" aria-pressed="false">Solstice (after)</button>
+          </div>
+          <div class="ab-player__timeline">
+            <div class="ab-player__scrub" role="slider" tabindex="0" aria-label="Audio position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="ab-player__rail"><div class="ab-player__fill"></div></div>
+            </div>
+            <span class="ab-player__time">0:00 / 0:04</span>
+          </div>
+        </div>
+        <figure class="preset-carousel__figure">
+          <img src="/assets/images/reference-guided-iterative-reconstruction/figure-6-all-consuming-lead-iteration.png" alt="Three-panel before-and-after MPE iteration comparison on All Consuming Lead: Panel A overlays 20 ms RMS envelopes for Equator2, Solstice before the fix (+4.08 dB hot with 421 clipped samples), and Solstice after the fix (+1.52 dB with zero clipping); Panels B and C compare Equator2 and Solstice-after spectrograms across Strike, Slide, Press, Glide, and Lift">
+        </figure>
+        <dl class="preset-carousel__metrics">
+          <div class="preset-carousel__metric"><dt>Loudness gap</dt><dd>+4.08 dB to +1.52 dB</dd></div>
+          <div class="preset-carousel__metric"><dt>Clipped samples</dt><dd>421 to 0</dd></div>
+          <div class="preset-carousel__metric"><dt>Stereo side (Eq2 / Sol)</dt><dd>0.0640 / 0.0627</dd></div>
+          <div class="preset-carousel__metric"><dt>Slide RMS lift</dt><dd>+5.1% to +16.2%</dd></div>
+          <div class="preset-carousel__metric"><dt>Envelope corr (r)</dt><dd>0.7546 to 0.7630</dd></div>
         </dl>
       </article>
     </div>

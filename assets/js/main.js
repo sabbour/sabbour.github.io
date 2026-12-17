@@ -82,19 +82,22 @@ document.addEventListener('DOMContentLoaded', function() {
             if (e.key === 'ArrowRight') { goTo(index + 1); }
         });
 
-        // Synchronized A/B audio players inside each slide
+        // Synchronized A/B (and A/B/C) audio players inside each slide
         carousel.querySelectorAll('.ab-player').forEach(function(player) {
-            const eqAudio = player.querySelector('audio[data-engine="equator2"]');
-            const solAudio = player.querySelector('audio[data-engine="solstice"]');
+            const audioMap = {};
+            const allAudios = Array.from(player.querySelectorAll('audio[data-engine]'));
+            allAudios.forEach(function(a) {
+                audioMap[a.getAttribute('data-engine')] = a;
+            });
             const playBtn = player.querySelector('.ab-player__play');
             const sourceBtns = Array.from(player.querySelectorAll('.ab-player__source'));
             const scrub = player.querySelector('.ab-player__scrub');
             const fill = player.querySelector('.ab-player__fill');
             const timeEl = player.querySelector('.ab-player__time');
-            let activeEngine = 'equator2';
+            let activeEngine = player.getAttribute('data-active') || 'equator2';
 
             function activeAudio() {
-                return activeEngine === 'solstice' ? solAudio : eqAudio;
+                return audioMap[activeEngine] || allAudios[0];
             }
 
             function fmt(sec) {
@@ -114,8 +117,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (scrub) scrub.setAttribute('aria-valuenow', Math.round(pct));
             }
 
-            [eqAudio, solAudio].forEach(function(audio) {
-                if (!audio) return;
+            allAudios.forEach(function(audio) {
                 audio.addEventListener('timeupdate', function() {
                     if (audio === activeAudio()) syncProgress();
                 });
