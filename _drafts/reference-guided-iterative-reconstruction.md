@@ -98,13 +98,12 @@ Use the tabs or arrows to switch between examples. Inside each slide, toggle bet
     <div class="preset-carousel__tabs" role="tablist" aria-label="Preset examples">
       <button type="button" class="preset-carousel__tab" role="tab" aria-selected="true">Digital wavetable</button>
       <button type="button" class="preset-carousel__tab" role="tab" aria-selected="false">Nylon guitar sampler</button>
-      <button type="button" class="preset-carousel__tab" role="tab" aria-selected="false">All Consuming Lead (MPE)</button>
     </div>
     <div class="preset-carousel__nav">
       <button type="button" class="preset-carousel__btn" data-carousel-prev aria-label="Previous preset" disabled>
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <span class="preset-carousel__counter" aria-live="polite">1 / 3</span>
+      <span class="preset-carousel__counter" aria-live="polite">1 / 2</span>
       <button type="button" class="preset-carousel__btn" data-carousel-next aria-label="Next preset">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
@@ -178,40 +177,6 @@ Use the tabs or arrows to switch between examples. Inside each slide, toggle bet
           <div class="preset-carousel__metric"><dt>Residual RMS</dt><dd>0.000022 (-61.3 dB)</dd></div>
           <div class="preset-carousel__metric"><dt>Stereo side RMS</dt><dd>0.005594 / 0.005593</dd></div>
           <div class="preset-carousel__metric"><dt>Repeat variation</dt><dd>0.000000</dd></div>
-        </dl>
-      </article>
-      <article class="preset-carousel__slide" aria-hidden="true">
-        <header class="preset-carousel__header">
-          <h3>All Consuming Lead: single long MPE note</h3>
-          <p>Factory MPE preset playing one held D3 note (4.2 s) with all five MPE dimensions active: Strike (vel 100 at 0.05 s), Slide ramp (CC74 64 to 127, 0.50 to 1.70 s), Press swell (0 to 115 to 30, 1.40 to 2.60 s), Glide (+2 semitones, 2.00 to 2.90 s), and Lift (release vel 90 at 3.20 s).</p>
-        </header>
-        <div class="ab-player" data-active="equator2">
-          <audio preload="metadata" data-engine="equator2" src="/assets/audio/reference-guided-iterative-reconstruction/all-consuming-lead-equator2.mp3"></audio>
-          <audio preload="metadata" data-engine="solstice" src="/assets/audio/reference-guided-iterative-reconstruction/all-consuming-lead-solstice.mp3"></audio>
-          <button type="button" class="ab-player__play" aria-label="Play audio">
-            <svg data-icon-play width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1.2v11.6L11 7 1 1.2z"/></svg>
-            <svg data-icon-pause width="12" height="14" viewBox="0 0 12 14" fill="currentColor" style="display:none" aria-hidden="true"><rect x="1" y="1" width="3.5" height="12" rx="1"/><rect x="7.5" y="1" width="3.5" height="12" rx="1"/></svg>
-          </button>
-          <div class="ab-player__switch" role="group" aria-label="Audio engine">
-            <button type="button" class="ab-player__source" data-engine="equator2" aria-pressed="true">Equator2</button>
-            <button type="button" class="ab-player__source" data-engine="solstice" aria-pressed="false">Solstice</button>
-          </div>
-          <div class="ab-player__timeline">
-            <div class="ab-player__scrub" role="slider" tabindex="0" aria-label="Audio position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <div class="ab-player__rail"><div class="ab-player__fill"></div></div>
-            </div>
-            <span class="ab-player__time">0:00 / 0:04</span>
-          </div>
-        </div>
-        <figure class="preset-carousel__figure">
-          <img src="/assets/images/reference-guided-iterative-reconstruction/figure-6-all-consuming-lead-mpe.png" alt="Three-panel MPE comparison of Equator2 and Solstice on All Consuming Lead over a 4.2-second held D3 note: amplitude envelopes across Strike, Slide, Press, Glide, and Lift intervals, followed by matched Equator2 and Solstice spectrograms showing the Slide harmonic bloom and Glide pitch bend">
-        </figure>
-        <dl class="preset-carousel__metrics">
-          <div class="preset-carousel__metric"><dt>Equator2 RMS</dt><dd>0.188427</dd></div>
-          <div class="preset-carousel__metric"><dt>Solstice RMS</dt><dd>0.301415</dd></div>
-          <div class="preset-carousel__metric"><dt>Envelope corr (r)</dt><dd>0.7546</dd></div>
-          <div class="preset-carousel__metric"><dt>Stereo side RMS</dt><dd>0.103752 / 0.059636</dd></div>
-          <div class="preset-carousel__metric"><dt>Note duration</dt><dd>4.20 s (5D MPE)</dd></div>
         </dl>
       </article>
     </div>
