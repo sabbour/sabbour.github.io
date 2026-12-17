@@ -82,6 +82,8 @@ Reconstructing a synthesizer requires both broad coverage across real presets an
 
 Every test run logs its engine build hashes, fixed inputs, tolerances, and pass/fail results to a shared evidence ledger. Coding agents work directly from that ledger: each task takes one failing entry, its reproduction inputs, and its acceptance tolerances, then proposes a focused code change. A change merges only when the target case passes and every previously passing case across all four layers still passes.
 
+![Diagram showing the four test layers feeding results into a shared evidence ledger, which scopes focused coding-agent tasks gated on passing the target case with zero regressions across all four layers](/assets/images/reference-guided-iterative-reconstruction/figure-3-four-layer-loop.svg)
+
 ## 5. Preset comparisons
 
 ### 5.1 Layered trance preset
@@ -90,7 +92,7 @@ As an end-to-end validation case for the phaser milestone, the representative la
 
 > **Input placeholder.** Show the preset settings relevant to the phaser, the notes and velocities, and the interval after note release.
 >
-> **Figure 3 placeholder.** Show the aligned outputs at the same scale, then the residual waveform. Mark the note release and the region where the effect is easiest to hear.
+> **Figure 4 placeholder.** Show the aligned outputs at the same scale, then the residual waveform. Mark the note release and the region where the effect is easiest to hear.
 >
 > **Listening placeholder.** Add reference and replacement clips of the same phrase at the same playback gain. Because earlier revisions rejected the preset before phaser support landed, only the post-implementation comparison is plotted.
 
@@ -107,7 +109,7 @@ A bell preset validates time-varying control routing. A performance macro raises
 
 > **Input placeholder.** Show the note timeline and the macro values and times.
 >
-> **Figure 4 placeholder.** Mark the control change on the aligned waveforms. Show the residual before and after the change and report RMS over both intervals.
+> **Figure 5 placeholder.** Mark the control change on the aligned waveforms. Show the residual before and after the change and report RMS over both intervals.
 >
 > **Listening placeholder.** Add the paired clips and indicate where to listen for the second voice.
 
