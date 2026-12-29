@@ -58,7 +58,7 @@ From scratch training starts with generated patches. A patch is a set of valid s
 
 The generator creates those settings first, then asks the Solstice synth to play them. Because the settings are known before the render, each audio example has an answer for the model to learn. A shard groups 100 generated patches. Each patch has three note plans, so a complete shard contains features for 300 renders. Renders that fail the audio checks, including checks for a usable note level, are rejected and generated again.
 
-The full synthetic dataset is now complete: 200,000 patches and 600,000 rendered rows. I started the full training run at 15:57 UTC on December 29, 2026.
+The full synthetic dataset is now complete: 200,000 patches and 600,000 rendered rows, split into 453,483 training rows and 146,517 validation rows. The baseline intentionally holds out the Pulse waveform family, with 95,880 rows in validation. This tests whether the model can generalize to a waveform it never trains on. I prepared a separate supplement for training only, for a later comparison. I started the full training run at 15:57 UTC on December 29, 2026; the first epoch has not completed.
 
 The provisional model trained on 7,500 patches matched my original 3.5-second synthetic mix. Across 1,201 renders, PRISM's audio-match score rose from 66 to 70, and the run saved a format 2.0.11 preset with two native stereo renders. That score measures audio similarity, not listening quality.
 
