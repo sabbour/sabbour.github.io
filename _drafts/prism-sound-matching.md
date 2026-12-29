@@ -18,6 +18,8 @@ PRISM is a sound-matching workflow for [Solstice](https://sabbour.me/solstice). 
 
 PRISM's design has two paths to a starting sound. Factory mode uses a trained model to rank presets from an installed factory library. From scratch mode predicts a new patch from the sound. Both paths use the Solstice synth to render candidates and compare them with the selected audio. A search algorithm then refines the controls of the best candidate.
 
+I ran the Factory test on an original synthetic mix. PRISM's audio metric improved from 71 to 78, and the test saved a preset. The score measures audio similarity, not how people rate the sound.
+
 ## 1. From testing a synth to using it as a search engine
 
 In my [previous post](/2026/12/17/reference-guided-iterative-reconstruction.html), I described how controlled audio comparisons guide the development of Solstice's synth engine. PRISM uses that engine for a different task: finding settings that reproduce a sound you want to play.
