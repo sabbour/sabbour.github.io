@@ -58,6 +58,8 @@ From scratch training starts with generated patches. A patch is a set of valid s
 
 The generator creates those settings first, then asks the Solstice synth to play them. Because the settings are known before the render, each audio example has an answer for the model to learn. A shard groups 100 generated patches. Each patch has three note plans, so a complete shard contains features for 300 renders. Renders that fail the audio checks, including checks for a usable note level, are rejected and generated again.
 
+The full synthetic dataset is now complete: 200,000 patches and 600,000 rendered rows. I started the full training run at 15:57 UTC on December 29, 2026.
+
 The first corpus focuses on built-in wavetable sounds, optional noise, and supported filter and control choices. Patch families and note conditions are separated between training and validation so the model is evaluated on conditions it did not repeat during training.
 
 The model output is an absolute patch: structural choices plus values for the active controls. Solstice applies that prediction to a neutral preset document, validates it, and compiles it through the same synth engine. The neutral document supplies the required file structure rather than a starting sound from the factory library.
