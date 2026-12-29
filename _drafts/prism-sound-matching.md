@@ -20,6 +20,8 @@ PRISM's design has two paths to a starting sound. Factory mode uses a trained mo
 
 I ran the signed current Dev build on an original synthetic clip against a mixed library of 1,835 installed presets. It matched the clip and saved a format 2.0.11 candidate preset.
 
+The first Factory run on a song excerpt completed separation and found 38 notes, but produced no candidate because Grain Delay exceeded its storage limit. The fix and repeat run are tracked in [#838](https://github.com/sabbour/solstice/issues/838).
+
 ## 1. From testing a synth to using it as a search engine
 
 In my [previous post](/2026/12/17/reference-guided-iterative-reconstruction.html), I described how controlled audio comparisons guide the development of Solstice's synth engine. PRISM uses that engine for a different task: finding settings that reproduce a sound you want to play.
