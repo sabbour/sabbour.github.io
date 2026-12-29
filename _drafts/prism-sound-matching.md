@@ -60,7 +60,7 @@ The generator creates those settings first, then asks the Solstice synth to play
 
 The full synthetic dataset is now complete: 200,000 patches and 600,000 rendered rows, split into 453,483 training rows and 146,517 validation rows. The baseline intentionally holds out the Pulse waveform family, with 95,880 rows in validation. This tests whether the model can generalize to a waveform it never trains on. I prepared a separate supplement for training only.
 
-I started the full training run at 15:57 UTC on December 29, 2026. Epoch 1 of 8 has finished, and full training continues with a checkpoint saved. The training measurements were 12.93 loss on training data and 34.38 loss on validation data. These are not listening scores.
+I started the full training run at 15:57 UTC on December 29, 2026. Three of eight epochs have finished, and full training continues with a checkpoint saved. Training loss fell from 12.93 to 11.96 to 11.58. Validation loss rose from 34.38 to 42.64 to 46.69. Epoch 1 remains the best saved candidate so far on validation loss. Waveform accuracy and listening quality are separate measures. There are no new waveform or listening results yet.
 
 On 5,439 permitted synthetic validation rows from the same split, the 200k model at epoch 1 reached 16.82% waveform accuracy, versus 15.54% for the 7,500-patch model. Both had 0% Pulse recall across 3,561 Pulse rows. Results varied by waveform, and these are not listening ratings. The supplement gives a later comparison a way to test whether training on Pulse changes that gap.
 
