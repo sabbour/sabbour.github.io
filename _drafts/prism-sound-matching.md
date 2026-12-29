@@ -20,7 +20,7 @@ PRISM's design has two paths to a starting sound. Factory mode uses a trained mo
 
 I ran the signed current Dev build on an original synthetic clip against a mixed library of 1,835 installed presets. It matched the clip and saved a format 2.0.11 candidate preset.
 
-The first Factory run on a song excerpt completed separation and found 38 notes, but produced no candidate because Grain Delay exceeded its storage limit. The song example remains blocked; [#838](https://github.com/sabbour/solstice/issues/838) tracks the fix and repeat run.
+On an approved song excerpt, the first-candidate controller test passed in both Factory and From scratch modes with fixed stems and notes. The full Factory run hit a separate Multi-mod route error ([#847](https://github.com/sabbour/solstice/issues/847)); the full From scratch run reached an external one-hour timeout ([#850](https://github.com/sabbour/solstice/issues/850)). Neither run saved playable song artifacts.
 
 ## 1. From testing a synth to using it as a search engine
 
