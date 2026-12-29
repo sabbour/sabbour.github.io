@@ -20,7 +20,7 @@ PRISM's design has two paths to a starting sound. Factory mode uses a trained mo
 
 I ran the signed current Dev build on an original synthetic clip against a mixed library of 1,835 installed presets. It matched the clip and saved a format 2.0.11 candidate preset.
 
-The first Factory run on a song excerpt completed separation and found 38 notes, but produced no candidate because Grain Delay exceeded its storage limit. The fix and repeat run are tracked in [#838](https://github.com/sabbour/solstice/issues/838).
+The first Factory run on a song excerpt completed separation and found 38 notes, but produced no candidate because Grain Delay exceeded its storage limit. The song example remains blocked; [#838](https://github.com/sabbour/solstice/issues/838) tracks the fix and repeat run.
 
 ## 1. From testing a synth to using it as a search engine
 
@@ -59,6 +59,8 @@ From scratch training starts with generated patches. A patch is a set of valid s
 The generator creates those settings first, then asks the Solstice synth to play them. Because the settings are known before the render, each audio example has an answer for the model to learn. A shard groups 100 generated patches. Each patch has three note plans, so a complete shard contains features for 300 renders. Renders that fail the audio checks, including checks for a usable note level, are rejected and generated again.
 
 The full synthetic dataset is now complete: 200,000 patches and 600,000 rendered rows. I started the full training run at 15:57 UTC on December 29, 2026.
+
+The provisional model trained on 7,500 patches matched my original 3.5-second synthetic mix. Across 1,201 renders, PRISM's audio-match score rose from 66 to 70, and the run saved a format 2.0.11 preset with two native stereo renders. That score measures audio similarity, not listening quality.
 
 The first corpus focuses on built-in wavetable sounds, optional noise, and supported filter and control choices. Patch families and note conditions are separated between training and validation so the model is evaluated on conditions it did not repeat during training.
 
