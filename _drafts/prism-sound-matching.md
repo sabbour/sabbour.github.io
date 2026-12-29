@@ -44,6 +44,8 @@ I also use examples that have passed through a separation process. A stem from a
 
 The Factory model learns to rank known identities and suggest edits for a selected identity. The current model covers 1,334 preset classes. On one held-out separated validation split, the correct class appeared in its top four predictions for 47.6% of examples. That measures retrieval among known classes. It is not a listening score or a claim that the final sound matches in 47.6% of songs.
 
+The refinement and controller suite also passed 35 focused native cases with 1,290 assertions. Those cases include synthetic renders and replay through the Solstice synth, pinned controls, and cancellation.
+
 The model's output identifies preset content by hash. At runtime, Solstice matches that identity against the installed library. A changed or missing file is skipped instead of being substituted by name. The model weights and their metadata ship with the application, while the actual library stays on the user's computer.
 
 ## 4. Training the From scratch model
