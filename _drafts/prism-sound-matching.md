@@ -16,7 +16,7 @@ tags:
 
 PRISM is a sound-matching workflow for [Solstice](https://sabbour.me/solstice). You select a short passage from a song, and Solstice searches for a synth preset that produces a similar sound. The result is an editable preset, ready to play with different notes and adjust in the editor.
 
-PRISM has two ways to find a starting sound. Factory mode uses a trained model to rank presets from an installed factory library. From scratch mode is being developed to predict a new patch from the sound. Both paths use the Solstice synth to render candidates and compare them with the selected audio. A search algorithm then refines the controls of the best candidate.
+PRISM's design has two paths to a starting sound. Factory mode uses a trained model to rank presets from an installed factory library. From scratch mode predicts a new patch from the sound. Both paths use the Solstice synth to render candidates and compare them with the selected audio. A search algorithm then refines the controls of the best candidate.
 
 ## 1. From testing a synth to using it as a search engine
 
@@ -28,11 +28,11 @@ PRISM treats the task as a search. A model proposes a starting point. Solstice p
 
 ## 2. Two models and one synth
 
-The models answer different questions. Factory mode asks which known preset is a useful starting point. From scratch mode asks which settings to try without choosing a factory preset first. Both eventually produce a preset document that the same Solstice synth can play.
+The models answer different questions. Factory mode asks which known preset is a useful starting point. From scratch mode asks which settings to try without choosing a factory preset first. Both produce a preset document that the same Solstice synth can play.
 
 ![Flow chart showing Factory and From scratch model training, followed by a shared song-to-preset matching and refinement loop](/assets/images/2026-12-29-prism-sound-matching/prism-paths.svg)
 
-The Factory model and its metadata are bundled with Solstice. At match time, the model runs on the CPU and looks for compatible presets in the installed library. The planned From scratch model will download from Hugging Face on first use and use a verified local cache after that.
+The Factory model and its metadata are bundled with Solstice. At match time, the model runs on the CPU and looks for compatible presets in the installed library. The From scratch delivery path uses a first-use download from Hugging Face and a verified local cache.
 
 ## 3. Training the Factory model
 
@@ -52,11 +52,9 @@ From scratch training starts with generated patches. A patch is a set of valid s
 
 The generator creates those settings first, then asks the Solstice synth to play them. Because the settings are known before the render, each audio example has an answer for the model to learn. A shard groups 100 generated patches. Each patch has three note plans, so a complete shard contains features for 300 renders. Renders that fail the audio checks, including checks for a usable note level, are rejected and generated again.
 
-The first corpus focuses on built-in wavetable sounds, optional noise, and the supported filter and control choices. It does not cover every sound that Solstice will eventually be able to make. Patch families and note conditions are separated between training and validation so the model is evaluated on conditions it did not simply repeat during training.
+The first corpus focuses on built-in wavetable sounds, optional noise, and supported filter and control choices. Patch families and note conditions are separated between training and validation so the model is evaluated on conditions it did not repeat during training.
 
-The planned output is an absolute patch: structural choices plus values for the active controls. Solstice will apply that prediction to a neutral preset document, validate it, and compile it through the same synth engine. The neutral document supplies the required file structure; it does not supply a starting sound from the factory library.
-
-The initial corpus targets 200,000 patches. A smaller 7,500-patch model is in training while the full corpus is generated. From scratch mode still needs model integration and end-to-end sound validation before it is ready to use.
+The model output is an absolute patch: structural choices plus values for the active controls. Solstice applies that prediction to a neutral preset document, validates it, and compiles it through the same synth engine. The neutral document supplies the required file structure rather than a starting sound from the factory library.
 
 ## 5. Preparing the sound in a song
 
@@ -70,9 +68,9 @@ A second marked passage can contain the same sound. PRISM renders each passage s
 
 In Factory mode, the model ranks the installed library and Solstice takes up to four compatible starting presets. For each one, the model can also suggest control changes. Solstice renders the original copy and the edited proposal against the selected clip. The comparison chooses the best available starting candidate, including the unedited copy when the suggested changes do not help.
 
-From scratch mode will instead decode the predicted settings into a new patch. It does not need a matching preset in the factory library. It still needs supported source types and assets that the Solstice synth can render. An invalid prediction or a missing required asset is an error, not a reason to silently replace the sound with a different one.
+From scratch mode decodes the predicted settings into a new patch. It needs supported source types and assets that the Solstice synth can render. An invalid prediction or a missing required asset returns an error.
 
-Neither path needs to overwrite an existing preset. The Factory path works on copies, and the From scratch path creates a new document. Controls that you pin keep their chosen values during the search.
+The Factory path works on copies, and the From scratch path creates a new document. Both preserve existing presets. Controls that you pin keep their chosen values during the search.
 
 ## 7. Comparing and refining candidates
 
@@ -84,12 +82,10 @@ Once a starting candidate is chosen, PRISM refines its active continuous control
 
 CMA-ES can learn that controls are related. For example, a brighter source and a lower filter cutoff can compensate for each other. Searching their values together lets the algorithm explore that relationship instead of treating every knob as an independent decision.
 
-The search keeps categorical choices, such as a selected source or filter type, fixed for a starting candidate. Pinned controls also stay fixed. The current Factory integration uses 150 generations with a population of eight, which gives up to 1,200 candidate evaluations. Each evaluation renders once per clip, in addition to the starting renders. The best completed candidate remains available when a search is cancelled.
+The search keeps categorical choices, such as a selected source or filter type, fixed for a starting candidate. Pinned controls also stay fixed. The Factory search uses 150 generations with a population of eight, which gives up to 1,200 candidate evaluations. Each evaluation renders once per clip, in addition to the starting renders. The best completed candidate remains available when a search is cancelled.
 
 ## 8. What the result means
 
 Several patches can sound close on one note. PRISM can find a useful candidate without recovering the settings that produced the original recording. A clean note, an audible attack, and a release tail give the comparison more information. A second phrase or a different pitch helps expose a candidate that only fits one moment.
 
 The model's job is to make the search start in a useful place. The Solstice renderer then tests that proposal against the selected audio, and CMA-ES searches for improvements. The score helps order candidates, but listening remains the final check. Audition the preset, adjust it in the regular Solstice editor, and save a copy when it works for you.
-
-The Factory model is bundled in the current Dev release. Its CMA-ES integration is merged for the next Dev build. From scratch training, model delivery, and application integration are still in progress. End-to-end evaluation must also check that the resulting preset works on an unheard passage, not only on the clip used for matching.

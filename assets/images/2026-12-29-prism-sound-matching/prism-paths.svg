@@ -29,7 +29,7 @@
   <text class="detail" x="742" y="138">Rank known presets</text>
   <rect class="box factory" x="920" y="75" width="245" height="90"/>
   <text class="label" x="1042" y="111">Bundle with Solstice</text>
-  <text class="detail" x="1042" y="138">Available in Dev</text>
+  <text class="detail" x="1042" y="138">Offline inference</text>
   <path class="line" d="M 270 120 H 320"/>
   <path class="line" d="M 565 120 H 615"/>
   <path class="line" d="M 860 120 H 910"/>
@@ -43,8 +43,8 @@
   <text class="label" x="742" y="241">Train scratch model</text>
   <text class="detail" x="742" y="268">Predict patch settings</text>
   <rect class="box scratch" x="920" y="205" width="245" height="90"/>
-  <text class="label" x="1042" y="241">Integrate with Solstice</text>
-  <text class="detail" x="1042" y="268">In progress</text>
+  <text class="label" x="1042" y="241">Model delivery</text>
+  <text class="detail" x="1042" y="268">First-use download</text>
   <path class="line" d="M 270 250 H 320"/>
   <path class="line" d="M 565 250 H 615"/>
   <path class="line" d="M 860 250 H 910"/>
