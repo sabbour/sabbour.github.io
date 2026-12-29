@@ -64,6 +64,8 @@ I started the full training run at 15:57 UTC on December 29, 2026. Three of eigh
 
 On 5,439 permitted synthetic validation rows from the same split, the 200k model at epoch 1 reached 16.82% waveform accuracy, versus 15.54% for the 7,500-patch model. Both had 0% Pulse recall across 3,561 Pulse rows. Results varied by waveform, and these are not listening ratings. The supplement gives a later comparison a way to test whether training on Pulse changes that gap.
 
+I compared a baseline and a supplemented model in a matched local Pulse pilot, with 2,500 updates each and the same 5,439 frozen synthetic validation rows. The supplement added 1,200 patches and 3,600 training renders. Validation loss fell from 21.92 to 14.55, but neither model predicted Pulse, and non-Pulse accuracy went from 37.81% to 37.17%. Lower composite loss did not fix waveform recognition. The next check compares behavior on training notes and frozen notes.
+
 The provisional model trained on 7,500 patches matched my original 3.5-second synthetic mix. Across 1,201 renders, PRISM's audio-match score rose from 66 to 70, and the run saved a format 2.0.11 preset with two native stereo renders. That score measures audio similarity, not listening quality.
 
 The first corpus focuses on built-in wavetable sounds, optional noise, and supported filter and control choices. Patch families and note conditions are separated between training and validation so the model is evaluated on conditions it did not repeat during training.
