@@ -18,7 +18,7 @@ PRISM is a sound-matching workflow for [Solstice](https://sabbour.me/solstice). 
 
 PRISM's design has two paths to a starting sound. Factory mode uses a trained model to rank presets from an installed factory library. From scratch mode predicts a new patch from the sound. Both paths use the Solstice synth to render candidates and compare them with the selected audio. A search algorithm then refines the controls of the best candidate.
 
-I ran the Factory test on an original synthetic mix. PRISM's audio metric improved from 71 to 78, and the test saved a preset. The score measures audio similarity, not how people rate the sound.
+I ran the signed current Dev build on an original synthetic clip against a mixed library of 1,835 installed presets. It matched the clip and saved a format 2.0.11 candidate preset.
 
 ## 1. From testing a synth to using it as a search engine
 
@@ -34,7 +34,7 @@ The models answer different questions. Factory mode asks which known preset is a
 
 ![Flow chart showing Factory and From scratch model training, followed by a shared song-to-preset matching and refinement loop](/assets/images/2026-12-29-prism-sound-matching/prism-paths.svg)
 
-The design bundles both models and their metadata with Solstice for CPU inference without a first-use model download. Factory mode looks for compatible presets in the installed library.
+The delivery design bundles both models and their metadata with Solstice for CPU inference without a first-use model download. Factory mode looks for compatible presets in the installed library.
 
 ## 3. Training the Factory model
 
@@ -44,7 +44,7 @@ The training input is a representation of the audio rather than the preset file 
 
 I also use examples that have passed through a separation process. A stem from a song often contains traces of other instruments, so a model trained only on clean synth renders would face a different input at match time. The separated examples give the model development data that is closer to the stems it will receive.
 
-The Factory model learns to rank known identities and suggest edits for a selected identity. The current model covers 1,334 preset classes. On one held-out separated validation split, the correct class appeared in its top four predictions for 47.6% of examples. That measures retrieval among known classes. It is not a listening score or a claim that the final sound matches in 47.6% of songs.
+The Factory model learns to rank known presets and suggest edits for a selected preset. I completed Equator 2-only training across 1,042 preset classes and selected epoch 29. On held-out examples, the correct preset ranked first 32.45% of the time and in the top four 46.62% of the time. These numbers measure preset retrieval, not how close the final sound is. I'm preparing the new model for delivery; it is not in Dev yet.
 
 The refinement and controller suite also passed 35 focused native cases with 1,290 assertions. Those cases include synthetic renders and replay through the Solstice synth, pinned controls, and cancellation.
 
