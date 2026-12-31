@@ -18,7 +18,7 @@ PRISM is a sound-matching workflow for [Solstice](https://sabbour.me/solstice). 
 
 PRISM's design has two paths to a starting sound. Factory mode uses a trained model to rank presets from an installed factory library. From scratch mode predicts a new patch from the sound. Both paths use the Solstice synth to render candidates and compare them with the selected audio. A search algorithm then refines the controls of the best candidate.
 
-I ran the signed current Dev build on an original synthetic clip against a mixed library of 1,835 installed presets. It matched the clip and saved a format 2.0.11 candidate preset.
+I ran a signed Dev build on an original synthetic clip against a mixed library of 1,835 installed presets. It matched the clip and saved a format 2.0.11 candidate preset.
 
 On an approved song excerpt, the first-candidate controller test passed in both Factory and From scratch modes with fixed stems and notes. The full Factory run hit a separate Multi-mod route error ([#847](https://github.com/sabbour/solstice/issues/847)); the full From scratch run reached an external one-hour timeout ([#850](https://github.com/sabbour/solstice/issues/850)). Neither run saved playable song artifacts.
 
@@ -155,7 +155,17 @@ Once a starting candidate is chosen, PRISM refines its active continuous control
 
 CMA-ES can learn that controls are related. For example, a brighter source and a lower filter cutoff can compensate for each other. Searching their values together lets the algorithm explore that relationship instead of treating every knob as an independent decision.
 
-The search keeps categorical choices, such as a selected source or filter type, fixed for a starting candidate. Pinned controls also stay fixed. The Factory search uses 150 generations with a population of eight, which gives up to 1,200 candidate evaluations. Each evaluation renders once per clip, in addition to the starting renders. The best completed candidate remains available when a search is cancelled.
+The search keeps categorical choices, such as a selected source or filter type, fixed for a starting candidate. Pinned controls also stay fixed. Each evaluation renders once per clip. When the time limit runs out, PRISM pauses. You can give it another minute or select **Stop and keep** to keep the best completed candidate.
+
+### Listen while the search runs
+
+In the [Solstice Dev build](https://github.com/sabbour/solstice/releases/tag/dev), you don't have to wait for the search to finish. Take the two notes in [this From scratch search](/assets/images/2026-12-29-prism-sound-matching/hero.png). Select **Play Reference** to hear the Keys stem, then **Play 1** to hear the highest-scoring preset play the same phrase. PRISM keeps up to three distinct previews per mode. Try **Play 2** and listen for the first note ringing over the second.
+
+The latest trial scored 75, but the best one scored 81. Where did the search go in between? Each dot on the search map represents a set of control values. Select one to hear that trial. The star marks the best score. Two dots close together can sound quite different because the map shows just two dimensions of a seven-control search.
+
+![PRISM shows Glass Horizon as the Factory starting preset, the search map, and a heatmap of seven controls across eight generations.](/assets/images/2026-12-29-prism-sound-matching/prism-heatmap.png)
+
+When you run **Compare both**, switch **View result** to **Factory**. Here, **Factory start** says **Glass Horizon**. That name stays put as PRISM edits the copy. Select **Show heatmap** and follow **Amp Envelope Release** across the row. Each column shows the best trial in one generation. Under **Changes**, the release went from 8 milliseconds to 0.39 seconds. That's enough time for the two notes to overlap.
 
 ## 9. What the result means
 
