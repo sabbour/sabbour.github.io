@@ -16,17 +16,15 @@ tags:
 
 PRISM is a sound-matching workflow for [Solstice](https://sabbour.me/solstice). You select a short passage from a song, and Solstice searches for a synth preset that produces a similar sound. The result is an editable preset, ready to play with different notes and adjust in the editor.
 
-PRISM's design has two paths to a starting sound. Factory mode uses a trained model to rank presets from an installed factory library. From scratch mode predicts a new patch from the sound. Both paths use the Solstice synth to render candidates and compare them with the selected audio. A search algorithm then refines the controls of the best candidate.
+Suppose I pick out a plucked lead in a song. I can get the pitch right and still end up with a pad. The note swells in too slowly, and I can hear it well into the next one.
 
-I ran a signed Dev build on an original synthetic clip against a mixed library of 1,835 installed presets. It matched the clip and saved a format 2.0.11 candidate preset.
-
-On an approved song excerpt, the first-candidate controller test passed in both Factory and From scratch modes with fixed stems and notes. The full Factory run hit a separate Multi-mod route error ([#847](https://github.com/sabbour/solstice/issues/847)); the full From scratch run reached an external one-hour timeout ([#850](https://github.com/sabbour/solstice/issues/850)). Neither run saved playable song artifacts.
+I'll walk through how [this version of Solstice](https://github.com/sabbour/solstice/tree/887d1b2c12762b2c2aaa39adde1f680c666415c8) turns a few seconds of audio into notes, chooses a starting sound, and searches for a better one.
 
 ## 1. From testing a synth to using it as a search engine
 
 In my [previous post](/2026/12/17/reference-guided-iterative-reconstruction.html), I described how controlled audio comparisons guide the development of Solstice's synth engine. PRISM uses that engine for a different task: finding settings that reproduce a sound you want to play.
 
-Imagine hearing a soft synth lead in a song. Listen for its waveform, filter, envelope, and effects, then adjust controls until your own patch sounds close. That process is rewarding, but a sound does not reveal its settings directly. A dark waveform and a bright waveform through a low-pass filter can have a similar spectrum. Reverb, other instruments, and the notes themselves add more uncertainty.
+When I try to recreate a sound by ear, it's often hard to tell where to start. A dark waveform and a bright waveform through a low-pass filter can have a similar spectrum. Is that long tail part of the note, or am I hearing reverb?
 
 PRISM treats the task as a search. A model proposes a starting point. Solstice plays the detected notes with that preset, compares the render with the reference, and tries changes that reduce the difference. Audition the result and decide whether it is useful.
 
@@ -36,7 +34,7 @@ The models answer different questions. Factory mode asks which known preset is a
 
 ![Flow chart showing Factory and From scratch model training, followed by a shared song-to-preset matching and refinement loop](/assets/images/2026-12-29-prism-sound-matching/prism-paths.svg)
 
-The delivery design bundles both models and their metadata with Solstice for CPU inference without a first-use model download. Factory mode looks for compatible presets in the installed library.
+Solstice ships both matching models. They run locally on the CPU. The separator and the model that finds notes download separately the first time you use them.
 
 ## 3. Training the Factory model
 
@@ -46,9 +44,9 @@ The training input is a representation of the audio rather than the preset file 
 
 I also use examples that have passed through a separation process. A stem from a song often contains traces of other instruments, so a model trained only on clean synth renders would face a different input at match time. The separated examples give the model development data that is closer to the stems it will receive.
 
-The Factory model learns to rank known presets and suggest edits for a selected preset. I completed Equator 2-only training across 1,042 preset classes and selected epoch 29. On held-out examples, the correct preset ranked first 32.45% of the time and in the top four 46.62% of the time. These numbers measure preset retrieval, not how close the final sound is. I'm preparing the new model for delivery; it is not in Dev yet.
+The [bundled Factory model](https://github.com/sabbour/solstice/blob/887d1b2c/docs/design/prism.md#factory-training-evidence) covers 1,042 Equator 2 presets. I trained it on 106,024 clean examples and 53,189 separated examples and picked the checkpoint from epoch 29. On held-out separated audio, the preset I used to make the sound ranked first 32.45% of the time. It made the top four 46.62% of the time. On clean audio, those numbers were 63.41% and 75.85%.
 
-The refinement and controller suite also passed 35 focused native cases with 1,290 assertions. Those cases include synthetic renders and replay through the Solstice synth, pinned controls, and cancellation.
+That's a big drop from clean audio. It's also a different question from the one I ask when I play the result. If a second preset sounds closer after a few edits, I'll take it.
 
 The model's output identifies preset content by hash. At runtime, Solstice matches that identity against the installed library. A changed or missing file is skipped instead of being substituted by name. The model weights and their metadata ship with the application, while the actual library stays on the user's computer.
 
@@ -58,19 +56,15 @@ From scratch training starts with generated patches. A patch is a set of valid s
 
 The generator creates those settings first, then asks the Solstice synth to play them. Because the settings are known before the render, each audio example has an answer for the model to learn. A shard groups 100 generated patches. Each patch has three note plans, so a complete shard contains features for 300 renders. Renders that fail the audio checks, including checks for a usable note level, are rejected and generated again.
 
-The full synthetic dataset is now complete: 200,000 patches and 600,000 rendered rows, split into 453,483 training rows and 146,517 validation rows. The baseline intentionally holds out the Pulse waveform family, with 95,880 rows in validation. This tests whether the model can generalize to a waveform it never trains on. I prepared a separate supplement for training only.
-
-I started the full training run at 15:57 UTC on December 29, 2026. Three of eight epochs have finished, and full training continues with a checkpoint saved. Training loss fell from 12.93 to 11.96 to 11.58. Validation loss rose from 34.38 to 42.64 to 46.69. Epoch 1 remains the best saved candidate so far on validation loss. Waveform accuracy and listening quality are separate measures. There are no new waveform or listening results yet.
-
-On 5,439 permitted synthetic validation rows from the same split, the 200k model at epoch 1 reached 16.82% waveform accuracy, versus 15.54% for the 7,500-patch model. Both had 0% Pulse recall across 3,561 Pulse rows. Results varied by waveform, and these are not listening ratings. The supplement gives a later comparison a way to test whether training on Pulse changes that gap.
-
-I compared a baseline and a supplemented model in a matched local Pulse pilot, with 2,500 updates each and the same 5,439 frozen synthetic validation rows. The supplement added 1,200 patches and 3,600 training renders. Validation loss fell from 21.92 to 14.55, but neither model predicted Pulse, and non-Pulse accuracy went from 37.81% to 37.17%. Lower composite loss did not fix waveform recognition. The next check compares behavior on training notes and frozen notes.
-
-The provisional model trained on 7,500 patches matched my original 3.5-second synthetic mix. Across 1,201 renders, PRISM's audio-match score rose from 66 to 70, and the run saved a format 2.0.11 preset with two native stereo renders. That score measures audio similarity, not listening quality.
-
-The first corpus focuses on built-in wavetable sounds, optional noise, and supported filter and control choices. Patch families and note conditions are separated between training and validation so the model is evaluated on conditions it did not repeat during training.
+The version in Solstice comes from the 7,500-patch pilot. That's 17,061 training examples and 5,439 validation examples. The sounds use built-in wavetables, optional noise, filters, and modulation.
 
 The model output is an absolute patch: structural choices plus values for the active controls. Solstice applies that prediction to a neutral preset document, validates it, and compiles it through the same synth engine. The neutral document supplies the required file structure rather than a starting sound from the factory library.
+
+### Why I kept the smaller model
+
+I also trained a model on a [larger dataset of 200,000 patches](https://github.com/sabbour/solstice/issues/68#issuecomment-8216993583), or 600,000 renders. Training error fell, but validation error rose from 34.38 to 45.75. On six development sounds, one audio measure improved and the other got worse before refinement. I kept the pilot in the app.
+
+One problem was how I split the data. All the Pulse waveforms landed in validation. Neither model learned to identify Pulse. In a [later experiment with mixed batches](https://github.com/sabbour/solstice/issues/829#issuecomment-8245453636), the model recognized Pulse in 378 of 1,187 unseen patches, but it got worse at Triangle, Square, and Scratch Morph.
 
 ## 5. How the models learn
 
@@ -119,56 +113,82 @@ Solstice also offers [DeFormer](https://arxiv.org/abs/2612.27220). It encodes th
 
 DeFormer uses a four-second window centered on the clip. When the marked clip fills that window, less neighboring context fits. Both separators return their stems to the same PRISM cache, so the later note and matching stages work with either choice.
 
-The stems are estimates. A synth can appear in **Other**, **Piano**, **Keys**, or another stem, and a stem can contain traces of more than one instrument. Listen to the separated stems and choose one yourself.
-
 ### Choose the stem
 
-For an automatic choice, PRISM first runs [Basic Pitch](https://arxiv.org/abs/2203.09893) on the marked mixture to estimate stable pitches. It then measures how much energy each stem contains near each pitch. Each pitch gets an equal vote, and the vote is shared between stems according to their energy at that frequency. This stops a loud low note from dominating the choice solely because of its level.
+On the PRISM page, **you choose the stem**. Select **Separate stems**, pick **Other**, and use **Play stem**. If you hear the bass clearly but the pluck is missing, try **Piano**. With DeFormer, I'd try **Keys** first. Switching stems reuses the audio from the same separation.
 
-The stem with the highest average share becomes the initial choice. If the mixture has no stable pitch evidence, PRISM starts with **Other** for HTDemucs or **Keys** for DeFormer and marks that choice as an estimate. A different stem can be selected without separating the clip again.
+For unattended runs, I also have a [headless stem chooser](https://github.com/sabbour/solstice/blob/887d1b2c/src/app/PrismStemChoice.cpp). It finds notes in the mix and measures each stem's share of the energy around each active pitch in short windows. If **Other** has 80% of the energy near 440 Hz, it gets 0.8 of that vote. A much louder bass note gets one vote to split too. The highest average share wins. That picks out pitched material, but it doesn't tell me which part of the song you wanted to play.
 
 ### Find the notes and pitches
 
-PRISM analyzes the chosen stem again with Basic Pitch, a neural network for polyphonic note transcription. Solstice converts the stem to mono at 22.05 kHz and runs the model over overlapping windows. Basic Pitch returns per-frame predictions for note activity and onsets across 88 note bins.
+When you select a stem, [MuScriptor](https://huggingface.co/MuScriptor) transcribes it. The [local worker](https://github.com/sabbour/solstice/blob/887d1b2c/tools/prism/muscriptor_worker.py) mixes the stem down to mono and resamples it at 16 kHz. It pairs each note's start and end events, drops drum events, and trims notes at the clip boundary. The stereo stem stays intact for the sound comparison.
 
-The decoder looks for onset peaks, follows the activity of each pitch, and turns sustained regions into note events. It reports a start, an end, a MIDI note number, a frequency, and a confidence value for each event. MIDI note 69, for example, maps to A4 at 440 Hz. Multiple notes can overlap, so a chord does not need to be reduced to one pitch.
+Under **Note model**, choose Small (412 MB), Medium (1.23 GB), or Large (5.47 GB, the default). Those are the weight downloads. For the first download, accept the selected model's license on Hugging Face and save a read token in PRISM settings. Each size keeps its own local weights and note results. Switching sizes keeps the separated audio and reruns transcription for the selected stem.
 
-The detected note sequence gives the Solstice synth the pitches and timing to play. The matching model receives features from the selected sound, while the renderer uses the same notes for every candidate. A wrong stem or missed note can affect the search, which is why the page shows the notes and lets you choose another stem or clip.
+Suppose MuScriptor returns MIDI note 69 from 0.10 to 0.35 seconds. Solstice plays A4 at 440 Hz for 250 milliseconds. Every candidate gets that same key press. If you hear two plucks but **Notes** lists one long A4, fix the reference first. Another minute of filter adjustments won't put the second key press back.
 
-A second marked passage can contain the same sound. PRISM renders each passage separately and gives them equal weight when it compares a candidate. A result that fits one phrase but fails on another is a poor starting point for an instrument you want to play.
+### Two searches or two clips?
+
+**Compare both** is the default when both modes are available. It runs Factory and From scratch in parallel with the same notes and one clock. Each keeps its own best preset, previews, and search history. Switch **View result** to hear what each one came up with.
+
+**Match both clips** asks a different question. Can one preset play the pluck in the verse and the higher phrase in the chorus? Mark two passages from the same recording and leave at least 100 milliseconds after the last note in each. PRISM renders both passages separately and averages their losses. During refinement, a better average has to come without making either passage worse.
 
 ## 7. Choosing the first candidate
 
-In Factory mode, the model ranks the installed library and Solstice takes up to four compatible starting presets. For each one, the model can also suggest control changes. Solstice renders the original copy and the edited proposal against the selected clip. The comparison chooses the best available starting candidate, including the unedited copy when the suggested changes do not help.
+In Factory mode, Solstice takes up to four ranked presets that it can find and edit in your library. It renders each original and the model's proposed edits. Say the model ranks a pad first and a muted lead third. If the original lead plays the phrase better than any of the proposed edits, the search starts from a copy of that lead.
 
-From scratch mode decodes the predicted settings into a new patch. It needs supported source types and assets that the Solstice synth can render. An invalid prediction or a missing required asset returns an error.
+From scratch builds a new patch from the predicted settings. For a lead, it starts Source 1 at zero semitones so the oscillator follows the notes. With a wavetable and a noise source, it also tries a cleaner mix with less noise, filter drive, and wet effects during refinement.
 
-The Factory path works on copies, and the From scratch path creates a new document. Both preserve existing presets. Controls that you pin keep their chosen values during the search.
+If I want the lead an octave lower, I can pin **Source 1 Coarse** at −12 semitones. The pin overrides the starting value and takes that control out of the search. The rest of my open preset stays out of the starting sound.
 
 ## 8. Comparing and refining candidates
 
-For each candidate, Solstice renders the same note sequence through its native synth and compares the resulting audio with the reference stem. The score combines measurements of spectral shape, mel-frequency magnitudes, and the amplitude envelope. The comparison uses several time scales so that a short attack and a sustained tone both contribute.
+### What goes into the score?
 
-The comparison also fits a bounded gain and a small onset offset. Those values help compare the sound when the stem and the synth render have different levels or slightly different starts. They are comparison values, not controls written into the preset. The displayed score runs from 0 to 100: a higher score means a smaller measured audio distance. It is not a probability that the preset is correct.
+Two oscillators playing the same note can start at different points in the waveform. Subtract one recording from the other and the difference can be huge. Instead, PRISM lines up their volume envelopes within 30 milliseconds in either direction, in 1-millisecond steps. It matches their energy with a gain between 0.25 and 4. Those adjustments apply to the comparison. The preset keeps its own level and timing.
 
-Once a starting candidate is chosen, PRISM refines its active continuous controls with [CMA-ES](https://arxiv.org/abs/1604.00772), an optimization method that learns where to search from the results of earlier trials. One generation proposes a population of control combinations. Solstice renders and scores each candidate, then the search adjusts its distribution toward combinations that performed better.
+The [full-clip comparison](https://github.com/sabbour/solstice/blob/887d1b2c/src/app/PrismSpectralScore.cpp) looks at the spectrum in windows of 512, 1,024, and 2,048 samples. At 48 kHz, that's roughly 11, 21, and 43 milliseconds. The shorter windows catch sudden changes. The longer ones separate nearby frequencies more clearly.
 
-CMA-ES can learn that controls are related. For example, a brighter source and a lower filter cutoff can compensate for each other. Searching their values together lets the algorithm explore that relationship instead of treating every knob as an independent decision.
+PRISM weights the spectral difference by 0.5, the scaled log-mel difference by 0.25, and the volume envelope difference by 0.25. It adds a penalty when a strong pitch in the reference loses its share of the energy in the render. A burst of noise can follow the volume of my pluck perfectly and still miss the note.
 
-The search keeps categorical choices, such as a selected source or filter type, fixed for a starting candidate. Pinned controls also stay fixed. Each evaluation renders once per clip. When the time limit runs out, PRISM pauses. You can give it another minute or select **Stop and keep** to keep the best completed candidate.
+### Where did the pluck go?
+
+Imagine three short A4s over a held chord. The chord accounts for most of the energy in the clip. A preset that gets the chord right but smears the three attacks together can score surprisingly well.
+
+So [the refinement code](https://github.com/sabbour/solstice/blob/887d1b2c/src/app/PrismRefinement.cpp) also listens at the original note times. For A4, it measures 440, 880, and 1,320 Hz and follows whichever is strongest in the first 80 milliseconds. It compares 40-millisecond windows at the start, just after it, halfway through the note, and just before key-up. It measures each level relative to the note's peak.
+
+PRISM looks for notes that last 100 to 600 milliseconds. At least a third of the audible notes in that group must peak early and lose at least 20% of their level before key-up. It needs three distinct starts that fit that pattern. So the two notes in the screenshot get the full-clip comparison, while three clear plucks can also get this extra comparison.
+
+Decay happens while I hold the key. Release starts when I let go. With 100 milliseconds of audio after key-up, PRISM also measures the sound 40 milliseconds into the release, unless the next note masks that frequency. Two exposed endings inside a phrase give it enough evidence to adjust release even when the clip cuts off at the last note.
+
+For a clear plucked phrase, PRISM tries a faster attack and a tighter envelope with less delay. With a median note length of 250 milliseconds, the tight version aims for about 5 milliseconds of attack, 94 of decay, and 14 of release. PRISM also tries shortening decay and release separately when those controls are free and the envelope is unsynced. These ideas take the place of random trials. They have to beat the other sounds on the same score.
+
+### How the next eight sounds get picked
+
+I use [covariance matrix adaptation evolution strategy](https://arxiv.org/abs/1604.00772), or CMA-ES. Think of a dot on a graph with filter cutoff on one axis and resonance on the other. Each dot is a preset. In the [actual search](https://github.com/sabbour/solstice/blob/887d1b2c/src/prism/PrismCmaEs.cpp), each free continuous control gets its own axis, scaled to its range. The source and filter types stay fixed for that search.
+
+The search starts at the chosen preset. It draws eight sets of settings per generation from a bell-shaped distribution, with the targeted trials taking some of those slots. If a draw goes past a control's limit, it reflects back into range. Solstice renders the phrase with each set and ranks the results by unrounded loss.
+
+The best four move the center. Their weights come from `log(4.5) - log(rank)`, normalized to add up to one. That's about 53%, 29%, 14%, and 4%. If their cutoff values are 0.2, 0.3, 0.4, and 0.5, the next center lands near 0.27.
+
+The covariance update combines the steps those four took from the old center with a running record of the direction the center has moved. If higher cutoff keeps working better with lower resonance, the next batch spreads out along that diagonal. A second running record measures movement relative to the current spread. Consistent steps lengthen the overall stride. Steps that cancel each other shorten it.
+
+Each mode has room for 150 generations of eight trials, or 1,200 evaluations after initialization. A partial batch can produce a better sound, but it takes a complete batch to update the distribution.
+
+The clock starts after separation and transcription. It defaults to 300 seconds, and you can set it from 1 to 86,400 seconds. At the limit, **Continue +60 s** resumes the search. Select **Stop and keep** to take the best completed candidate.
 
 ### Listen while the search runs
 
 In the [Solstice Dev build](https://github.com/sabbour/solstice/releases/tag/dev), you don't have to wait for the search to finish. Take the two notes in [this From scratch search](/assets/images/2026-12-29-prism-sound-matching/hero.png). Select **Play Reference** to hear the Keys stem, then **Play 1** to hear the highest-scoring preset play the same phrase. PRISM keeps up to three distinct previews per mode. Try **Play 2** and listen for the first note ringing over the second.
 
-The latest trial scored 75, but the best one scored 81. Where did the search go in between? Each dot on the search map represents a set of control values. Select one to hear that trial. The star marks the best score. Two dots close together can sound quite different because the map shows just two dimensions of a seven-control search.
+The latest trial scored 75, but the best one scored 81. Select a dot to hear that trial. The star marks the best score. PRISM uses principal component analysis on the first generation to pick two axes and keeps them fixed. Here they show 68.2% of the variation across seven controls. Two dots close together can still sound quite different.
 
 ![PRISM shows Glass Horizon as the Factory starting preset, the search map, and a heatmap of seven controls across eight generations.](/assets/images/2026-12-29-prism-sound-matching/prism-heatmap.png)
 
-When you run **Compare both**, switch **View result** to **Factory**. Here, **Factory start** says **Glass Horizon**. That name stays put as PRISM edits the copy. Select **Show heatmap** and follow **Amp Envelope Release** across the row. Each column shows the best trial in one generation. Under **Changes**, the release went from 8 milliseconds to 0.39 seconds. That's enough time for the two notes to overlap.
+Switch **View result** to **Factory**. Here, **Factory start** says **Glass Horizon**. That name stays put as PRISM edits the copy. Select **Show heatmap** and follow **Amp Envelope Release** across the row. Each column shows the winner of one generation, even if an earlier generation scored higher. The colors show control settings relative to their ranges. Under **Changes**, the release went from 8 milliseconds to 0.39 seconds. That's enough time for the two notes to overlap.
 
 ## 9. What the result means
 
-Several patches can sound close on one note. PRISM can find a useful candidate without recovering the settings that produced the original recording. A clean note, an audible attack, and a release tail give the comparison more information. A second phrase or a different pitch helps expose a candidate that only fits one moment.
+PRISM displays `floor(100 / (1 + loss))`. A loss of 0.25 gives 80. So does 0.24. The search prefers 0.24, even though the number on screen hasn't moved. That 80 measures similarity on this phrase. A preset with a long release can score well on a held chord and turn a fast run into a blur.
 
-The model's job is to make the search start in a useful place. The Solstice renderer then tests that proposal against the selected audio, and CMA-ES searches for improvements. The score helps order candidates, but listening remains the final check. Audition the preset, adjust it in the regular Solstice editor, and save a copy when it works for you.
+For that plucked lead, I'd listen to the gaps between the notes. If the candidate fills them, I'd load it in the editor and bypass the effects. If the gap comes back, I'd turn down the delay or reverb. If I still hear the note, I'd shorten the amp envelope's release. Then I'd play the phrase an octave higher. That's the part I wanted a preset for in the first place.

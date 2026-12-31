@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title description">
   <title id="title">How PRISM trains models and matches a sound</title>
-  <desc id="description">Factory training uses rendered preset variations. From scratch training uses rendered random patches. A match separates a song clip, selects a stem, detects notes, and uses either model to produce a starting preset. Solstice renders and refines the preset before the user listens and saves.</desc>
+  <desc id="description">Factory learns from preset variations. From scratch learns from generated patches. You choose a separated stem and MuScriptor finds its notes. Each search starts from its own model prediction. Solstice plays the notes and refines each preset while you listen.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#495057"/>
@@ -57,9 +57,9 @@
   <text class="detail" x="370" y="486">Six or 12 stems</text>
   <rect class="box" x="515" y="420" width="190" height="100"/>
   <text class="label" x="610" y="458">Choose a stem</text>
-  <text class="detail" x="610" y="486">Pitch-energy vote</text>
+  <text class="detail" x="610" y="486">Listen and select</text>
   <rect class="box" x="755" y="420" width="190" height="100"/>
-  <text class="label" x="850" y="458">Basic Pitch</text>
+  <text class="label" x="850" y="458">MuScriptor</text>
   <text class="detail" x="850" y="486">Notes from the stem</text>
   <rect class="box" x="995" y="420" width="170" height="100"/>
   <text class="label" x="1080" y="458">Match input</text>
@@ -71,7 +71,7 @@
   <path class="line" d="M 1080 520 V 560 H 130 V 600"/>
   <rect class="box" x="35" y="610" width="190" height="100"/>
   <text class="label" x="130" y="648">Choose a mode</text>
-  <text class="detail" x="130" y="676">Factory or scratch</text>
+  <text class="detail" x="130" y="676">One or both</text>
   <rect class="box search" x="275" y="610" width="190" height="100"/>
   <text class="label" x="370" y="648">Starting preset</text>
   <text class="detail" x="370" y="676">Copy or new patch</text>
