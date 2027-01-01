@@ -18,7 +18,7 @@ PRISM is a sound-matching workflow for [Solstice](https://sabbour.me/solstice). 
 
 Suppose I pick out a plucked lead in a song. I can get the pitch right and still end up with a pad. The note swells in too slowly, and I can hear it well into the next one.
 
-I'll walk through how [this version of Solstice](https://github.com/sabbour/solstice/tree/887d1b2c12762b2c2aaa39adde1f680c666415c8) turns a few seconds of audio into notes, chooses a starting sound, and searches for a better one.
+I'll walk through how [this version of Solstice](https://github.com/sabbour/solstice/tree/bc6872c1e61cefd25344f9e2ab00db403f951b69) turns a few seconds of audio into notes, chooses a starting sound, and searches for a better one.
 
 ## 1. From testing a synth to using it as a search engine
 
@@ -125,7 +125,7 @@ When you select a stem, [MuScriptor](https://huggingface.co/MuScriptor) transcri
 
 Under **Note model**, choose Small (412 MB), Medium (1.23 GB), or Large (5.47 GB, the default). Those are the weight downloads. For the first download, accept the selected model's license on Hugging Face and save a read token in PRISM settings. Each size keeps its own local weights and note results. Switching sizes keeps the separated audio and reruns transcription for the selected stem.
 
-Suppose MuScriptor returns MIDI note 69 from 0.10 to 0.35 seconds. Solstice plays A4 at 440 Hz for 250 milliseconds. Every candidate gets that same key press. If you hear two plucks but **Notes** lists one long A4, fix the reference first. Another minute of filter adjustments won't put the second key press back.
+Suppose MuScriptor returns MIDI note 69 from 0.10 to 0.35 seconds. That's an A4 at 440 Hz with a key press of 250 milliseconds. If you hear two plucks but **Notes** lists one long A4, fix the reference first. Another minute of filter adjustments won't put the second key press back.
 
 ### Two searches or two clips?
 
@@ -155,17 +155,21 @@ PRISM weights the spectral difference by 0.5, the scaled log-mel difference by 0
 
 Imagine three short A4s over a held chord. The chord accounts for most of the energy in the clip. A preset that gets the chord right but smears the three attacks together can score surprisingly well.
 
-So [the refinement code](https://github.com/sabbour/solstice/blob/887d1b2c/src/app/PrismRefinement.cpp) also listens at the original note times. For A4, it measures 440, 880, and 1,320 Hz and follows whichever is strongest in the first 80 milliseconds. It compares 40-millisecond windows at the start, just after it, halfway through the note, and just before key-up. It measures each level relative to the note's peak.
+So [the refinement code](https://github.com/sabbour/solstice/blob/bc6872c1/src/app/PrismRefinement.cpp) also listens at each note's pitch. For A4, it measures 440, 880, and 1,320 Hz and follows whichever is strongest in the first 80 milliseconds. It compares 40-millisecond windows at the start, just after it, halfway through the note, and just before key-up. It measures each level relative to the note's peak.
 
 PRISM looks for notes that last 100 to 600 milliseconds. At least a third of the audible notes in that group must peak early and lose at least 20% of their level before key-up. It needs three distinct starts that fit that pattern. So the two notes in the screenshot get the full-clip comparison, while three clear plucks can also get this extra comparison.
 
 Decay happens while I hold the key. Release starts when I let go. With 100 milliseconds of audio after key-up, PRISM also measures the sound 40 milliseconds into the release, unless the next note masks that frequency. Two exposed endings inside a phrase give it enough evidence to adjust release even when the clip cuts off at the last note.
 
+Sometimes I hear a rest, but MuScriptor holds the A4 right up to the next attack. So I [measure the gap in the stereo stem](https://github.com/sabbour/solstice/blob/bc6872c1/src/app/PrismJointMatch.cpp#L242-L298). Both modes look for a 60-millisecond stretch at least 16 dB quieter than both the preceding sound and the next attack. If it stays quiet, PRISM ends the note or a stack of aligned octaves at the drop. It leaves chords, overlapping notes, and the original transcription intact. The search and replay use the same copy with the revised endings.
+
+If the notes already leave a gap, PRISM [tries a shorter release](https://github.com/sabbour/solstice/blob/bc6872c1/src/app/PrismRefinement.cpp#L564-L593) of 20 milliseconds and leaves the other controls alone. If it moved a note ending, it also caps attack at 7.5 milliseconds and the delay and reverb mixes at 10%. After two generations, From scratch tries those limits on its best sound so far. A shorter release can work better once the mix is right.
+
 For a clear plucked phrase, PRISM tries a faster attack and a tighter envelope with less delay. With a median note length of 250 milliseconds, the tight version aims for about 5 milliseconds of attack, 94 of decay, and 14 of release. PRISM also tries shortening decay and release separately when those controls are free and the envelope is unsynced. These ideas take the place of random trials. They have to beat the other sounds on the same score.
 
 ### How the next eight sounds get picked
 
-I use [covariance matrix adaptation evolution strategy](https://arxiv.org/abs/1604.00772), or CMA-ES. Think of a dot on a graph with filter cutoff on one axis and resonance on the other. Each dot is a preset. In the [actual search](https://github.com/sabbour/solstice/blob/887d1b2c/src/prism/PrismCmaEs.cpp), each free continuous control gets its own axis, scaled to its range. The source and filter types stay fixed for that search.
+I use [covariance matrix adaptation evolution strategy](https://arxiv.org/abs/1604.00772), or CMA-ES. Think of a dot on a graph with filter cutoff on one axis and resonance on the other. Each dot is a preset. In the [actual search](https://github.com/sabbour/solstice/blob/bc6872c1/src/prism/PrismCmaEs.cpp), each free continuous control gets its own axis, scaled to its range. The source and filter types stay fixed for that search.
 
 The search starts at the chosen preset. It draws eight sets of settings per generation from a bell-shaped distribution, with the targeted trials taking some of those slots. If a draw goes past a control's limit, it reflects back into range. Solstice renders the phrase with each set and ranks the results by unrounded loss.
 
