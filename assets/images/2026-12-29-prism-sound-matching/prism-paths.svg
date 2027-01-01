@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title description">
+  <title id="title">How PRISM trains models and matches a sound</title>
+  <desc id="description">Factory learns from preset variations. From scratch learns from generated patches. You choose a separated stem and MuScriptor finds its notes. Each search starts from its own model prediction. Solstice plays the notes and refines each preset while you listen.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#495057"/>
+    </marker>
+    <style>
+      .heading { font: 700 25px Arial, sans-serif; fill: #20242a; }
+      .label { font: 600 18px Arial, sans-serif; fill: #20242a; text-anchor: middle; }
+      .detail { font: 16px Arial, sans-serif; fill: #343a40; text-anchor: middle; }
+      .box { fill: #ffffff; stroke: #495057; stroke-width: 2; rx: 12; }
+      .factory { fill: #e7f5ff; stroke: #1864ab; }
+      .scratch { fill: #f3f0ff; stroke: #6741d9; }
+      .search { fill: #e6fcf5; stroke: #087f5b; }
+      .line { fill: none; stroke: #495057; stroke-width: 3; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="800" fill="#f8f9fa"/>
+  <text class="heading" x="35" y="45">Training: two ways to get a starting model</text>
+  <rect class="box factory" x="35" y="75" width="235" height="90"/>
+  <text class="label" x="152" y="111">Factory presets</text>
+  <text class="detail" x="152" y="138">Installed library</text>
+  <rect class="box factory" x="330" y="75" width="235" height="90"/>
+  <text class="label" x="447" y="111">Render variations</text>
+  <text class="detail" x="447" y="138">Features + preset IDs</text>
+  <rect class="box factory" x="625" y="75" width="235" height="90"/>
+  <text class="label" x="742" y="111">Train Factory model</text>
+  <text class="detail" x="742" y="138">Rank known presets</text>
+  <rect class="box factory" x="920" y="75" width="245" height="90"/>
+  <text class="label" x="1042" y="111">Bundle with Solstice</text>
+  <text class="detail" x="1042" y="138">Offline inference</text>
+  <path class="line" d="M 270 120 H 320"/>
+  <path class="line" d="M 565 120 H 615"/>
+  <path class="line" d="M 860 120 H 910"/>
+  <rect class="box scratch" x="35" y="205" width="235" height="90"/>
+  <text class="label" x="152" y="241">Random patches</text>
+  <text class="detail" x="152" y="268">Generated settings</text>
+  <rect class="box scratch" x="330" y="205" width="235" height="90"/>
+  <text class="label" x="447" y="241">Render notes</text>
+  <text class="detail" x="447" y="268">Features + settings</text>
+  <rect class="box scratch" x="625" y="205" width="235" height="90"/>
+  <text class="label" x="742" y="241">Train scratch model</text>
+  <text class="detail" x="742" y="268">Predict patch settings</text>
+  <rect class="box scratch" x="920" y="205" width="245" height="90"/>
+  <text class="label" x="1042" y="241">Bundle with Solstice</text>
+  <text class="detail" x="1042" y="268">Offline inference</text>
+  <path class="line" d="M 270 250 H 320"/>
+  <path class="line" d="M 565 250 H 615"/>
+  <path class="line" d="M 860 250 H 910"/>
+  <text class="heading" x="35" y="375">Matching: prepare the sound, then search</text>
+  <rect class="box" x="35" y="420" width="190" height="100"/>
+  <text class="label" x="130" y="458">Song clip</text>
+  <text class="detail" x="130" y="486">Up to four seconds</text>
+  <rect class="box" x="275" y="420" width="190" height="100"/>
+  <text class="label" x="370" y="458">Separator</text>
+  <text class="detail" x="370" y="486">Six or 12 stems</text>
+  <rect class="box" x="515" y="420" width="190" height="100"/>
+  <text class="label" x="610" y="458">Choose a stem</text>
+  <text class="detail" x="610" y="486">Listen and select</text>
+  <rect class="box" x="755" y="420" width="190" height="100"/>
+  <text class="label" x="850" y="458">MuScriptor</text>
+  <text class="detail" x="850" y="486">Notes from the stem</text>
+  <rect class="box" x="995" y="420" width="170" height="100"/>
+  <text class="label" x="1080" y="458">Match input</text>
+  <text class="detail" x="1080" y="486">Sound + notes</text>
+  <path class="line" d="M 225 470 H 265"/>
+  <path class="line" d="M 465 470 H 505"/>
+  <path class="line" d="M 705 470 H 745"/>
+  <path class="line" d="M 945 470 H 985"/>
+  <path class="line" d="M 1080 520 V 560 H 130 V 600"/>
+  <rect class="box" x="35" y="610" width="190" height="100"/>
+  <text class="label" x="130" y="648">Choose a mode</text>
+  <text class="detail" x="130" y="676">One or both</text>
+  <rect class="box search" x="275" y="610" width="190" height="100"/>
+  <text class="label" x="370" y="648">Starting preset</text>
+  <text class="detail" x="370" y="676">Copy or new patch</text>
+  <rect class="box search" x="515" y="610" width="190" height="100"/>
+  <text class="label" x="610" y="648">Render + score</text>
+  <text class="detail" x="610" y="676">Compare the audio</text>
+  <rect class="box search" x="755" y="610" width="190" height="100"/>
+  <text class="label" x="850" y="648">CMA-ES</text>
+  <text class="detail" x="850" y="676">Refine controls</text>
+  <rect class="box" x="995" y="610" width="170" height="100"/>
+  <text class="label" x="1080" y="648">Listen</text>
+  <text class="detail" x="1080" y="676">Edit + save</text>
+  <path class="line" d="M 225 660 H 265"/>
+  <path class="line" d="M 465 660 H 505"/>
+  <path class="line" d="M 705 660 H 745"/>
+  <path class="line" d="M 945 660 H 985"/>
+  <path class="line" d="M 850 710 V 750 H 610 V 720"/>
+</svg>
